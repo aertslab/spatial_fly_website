@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Downloads: Spatial Fly</title>
+  <meta name="description" content="Transcript tables and DAPI images for every section of the Spatial Fly dataset.">
+  <meta property="og:title" content="Downloads: Spatial Fly">
+  <meta property="og:description" content="Transcript tables and DAPI images for every section of the Spatial Fly dataset.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#07090d">
+  <link rel="icon" href="head/head_Slide1_A8-1/favicon.ico">
+  <link rel="stylesheet" href="portal/css/site.css">
+  <script type="module" src="portal/js/downloads.js"></script>
+</head>
+<body>
+<noscript><p class="wrap notice">This portal needs JavaScript. The raw data are in the <code>head/</code> and <code>body/</code> folders.</p></noscript>
+<main id="main" class="wrap">
+  <div class="page-head">
+    <h1>Downloads</h1>
+    <p class="muted" style="max-width:70ch">Each section has a table with one row per mRNA molecule and the matching DAPI image. Please cite <a href="https://doi.org/10.7554/eLife.92618">Janssens et al., eLife 2025</a>.</p>
+  </div>
+  <section id="head"><h2>Head sections</h2></section>
+  <section id="body" class="block"><h2>Body sections</h2></section>
+  <section class="block">
+    <h2>File format</h2>
+    <p class="lead">The CSV columns are <code>x</code>, <code>y</code>, <code>z</code> and <code>gene</code>. <code>x</code> and <code>y</code> are pixels of the DAPI image, counted from the top left. One pixel is 0.138 µm. <code>z</code> is the image plane. Two head sections (Slide1_A8-1 and Slide1_A8-2) also contain <i>ninaE</i>, which the paper excluded, and lack <i>Wnt4</i>.</p>
+<pre><code>import pandas as pd
+
+spots = pd.read_csv("Slide3_B2-3_results_R_round.csv")
+spots[["x_um", "y_um"]] = spots[["x", "y"]] * 0.138
+spots["gene"].value_counts()</code></pre>
+  </section>
+</main>
+</body>
+</html>
