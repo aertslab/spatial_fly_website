@@ -78,6 +78,7 @@ export const GENE_NOTES = {
   pros: note('Enriched in the central brain relative to the optic lobe. Together with scro, it marks the boundary between the two.', '6'),
   scro: note('Enriched in the optic lobe relative to the central brain. Together with pros, it marks the boundary between the two.' + SLIDE1, '6'),
   dati: note('Co-expressed with pros in both the spatial and the single-nucleus data.', '6s1'),
+  ey: note(SLIDE1.trim()), sens: note(SLIDE1.trim()),
   lz: note('Strongly enriched in the retina.', '6'),
   Wnt4: note('In the head, sparse and enriched in ventral regions of the brain.' + SLIDE1, '6'),
   Wnt10: note('Sparse and enriched in dorsal regions of the brain.', '6'),

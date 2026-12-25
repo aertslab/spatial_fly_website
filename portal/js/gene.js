@@ -71,7 +71,7 @@ async function panelBlock(m, gene, panel) {
   return el('section', { class: 'block' },
     el('div', { class: 'panel-head' },
       el('div', { class: 'with-icon' }, panelIcon(panel), el('div', {}, el('h2', {}, `${PANEL[panel].title} sections`),
-        el('p', { class: 'muted small', style: 'margin-top:.3rem' }, 'Smoothed density maps with the same colour scale for all sections. White bar: 100 µm. Lower bar: share of all transcripts detected in the section.'))),
+        el('p', { class: 'muted small', style: 'margin-top:.25rem' }, 'Smoothed density maps with the same colour scale for all sections. White bar: 100 µm. Lower bar: share of all transcripts detected in the section.'))),
       el('div', { class: 'scale' }, el('span', {}, 'Transcripts per 100 µm²'), el('div', { class: 'ramp', style: `background:${rampCss(COLOUR)}` }),
         el('div', { class: 'ends num' }, el('span', {}, '0'), el('span', {}, `${perArea >= 10 ? Math.round(perArea) : perArea.toPrecision(2)} or more`)))),
     el('div', { class: panel === 'body' ? 'cards wide' : 'cards' }, cards));
@@ -95,10 +95,10 @@ start('gene', async (m) => {
   $('#main').append(el('div', { class: 'page-head' },
     el('h1', { class: 'gene' }, gene),
     el('p', { class: 'muted num' }, `${fmt(total)} transcripts detected with the ${panels.map((p) => PANEL[p].panel).join(' and the ')}`),
-    info && el('p', { style: 'max-width:75ch' }, withGenes(m, info.text), ' ', el('a', { href: figUrl(info.fig) }, `${figName(info.fig)}, eLife 2025`)),
+    info && el('p', { style: 'max-width:75ch' }, withGenes(m, info.text), ' ', info.fig && el('a', { href: figUrl(info.fig) }, `${figName(info.fig)}, eLife 2025`)),
     el('div', { class: 'tags' },
       el('a', { class: 'button', href: m.flybase[gene] ? `https://flybase.org/reports/${m.flybase[gene]}` : `https://flybase.org/search/${encodeURIComponent(gene)}` }, 'FlyBase'),
-      !info && el('a', { class: 'button', href: PAPER.elife }, 'Paper'),
+      !info?.fig && el('a', { class: 'button', href: PAPER.elife }, 'Paper'),
       stories.map((s) => el('a', { class: 'button', href: storyUrl(s) }, withGenes(m, s.title))))));
   for (const p of panels) $('#main').append(await panelBlock(m, gene, p));
 });
