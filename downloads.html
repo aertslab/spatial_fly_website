@@ -24,7 +24,7 @@
   <section id="body" class="block"><div class="with-icon"><img class="panel-icon" src="portal/img/body.png" alt="" width="100" height="70"><h2>Body sections</h2></div></section>
   <section class="block">
     <h2>File format</h2>
-    <p class="lead">The CSV columns are <code>x</code>, <code>y</code>, <code>z</code> and <code>gene</code>. <code>x</code> and <code>y</code> are pixels of the DAPI image, counted from the top left. One pixel is 0.138 µm. <code>z</code> is the image plane. Two head sections (Slide1_A8-1 and Slide1_A8-2) also contain <i>ninaE</i>, which the paper excluded, and lack <i>Wnt4</i>.</p>
+    <p class="lead">The CSV columns are <code>x</code>, <code>y</code>, <code>z</code> and <code>gene</code>. <code>x</code> and <code>y</code> are pixels of the DAPI image, counted from the top left. One pixel is 0.138 µm. <code>z</code> is the image plane. <i>ninaE</i> was overexposed and was not analysed; its spots are still in the tables of head sections Slide1_A8-1 and Slide1_A8-2. The tables of these two sections contain no <i>Wnt4</i> spots.</p>
 <pre><code>import pandas as pd
 
 spots = pd.read_csv("Slide3_B2-3_results_R_round.csv")
