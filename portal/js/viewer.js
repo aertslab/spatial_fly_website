@@ -1,5 +1,5 @@
 /* global OpenSeadragon */
-import { $, DATA, PANEL, colourOf, el, findGenes, fmt, geneUrl, label, panelIcon, start } from './common.js';
+import { $, DATA, PANEL, colourOf, el, findGenes, fmt, geneUrl, label, panelIcon, start, withGenes } from './common.js';
 import { STORIES, figName } from './paper.js';
 import { blur, paint, rampCss, topValue } from './density.js';
 import { PointLayer } from './points.js';
@@ -138,7 +138,7 @@ start('viewer', async (m) => {
     genes.map((g) => (typeof g === 'string' ? { gene: g } : g)).forEach((g, i) => {
       if (g?.gene) (g.gene in state.section.counts ? addGene(g, i) : missing.push(g.gene));
     });
-    say(missing.length ? `Not in this section: ${missing.join(', ')}` : null);
+    say(missing.length ? `No spots in this section: ${missing.join(', ')}` : null);
     render();
   }
   function openSection(section, genes, view) {
@@ -275,7 +275,7 @@ start('viewer', async (m) => {
       el('span', { class: 'ends num' }, el('span', {}, '0'), el('span', {}, `${gridOf(i).top.toPrecision(2)} or more per 5 × 5 µm`)))] : [])));
     stories.replaceChildren(...STORIES.filter((s) => s.panel === state.section.panel).map((s) => el('li', {}, el('button', { type: 'button',
       onclick: () => openStory(s) },
-      s.title, el('br'), el('span', { class: 'small muted' }, figName(s.fig))))));
+      withGenes(m, s.title), el('br'), el('span', { class: 'small muted' }, figName(s.fig))))));
     const s = state.section;
     files.replaceChildren('Raw files: ', el('a', { href: s.table, download: true }, 'transcripts'), ', ', el('a', { href: s.image, download: true }, 'DAPI image'),
       ...(s.tissuumaps ? ['. Advanced viewer: ', el('a', { href: s.tissuumaps }, 'TissUUmaps')] : []), '.');

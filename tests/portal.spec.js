@@ -35,7 +35,7 @@ const tests = {
     await page.waitForSelector('[data-section=body_Slide3_D2-2]');
     for (const s of manifest.sections) {
       const text = await page.textContent(`[data-section="${s.id}"]`);
-      assert.ok(text.includes('Wnt4' in s.counts ? `${s.counts.Wnt4.toLocaleString('en-US')} transcripts` : 'Not in this section'), `${s.id}: ${text}`);
+      assert.ok(text.includes('Wnt4' in s.counts ? `${s.counts.Wnt4.toLocaleString('en-US')} transcripts` : 'No spots in this section'), `${s.id}: ${text}`);
     }
   },
   async 'gene: symbols are matched without case or Greek letters; unknown genes are explained'(page) {
@@ -184,7 +184,7 @@ const tests = {
   async 'viewer: missing genes and unknown sections are explained'(page) {
     await page.goto(`${base}/viewer.html?s=head_Slide1_A8-1&g=Wnt4,pros`);
     await loaded(page, 1);
-    assert.match(await page.textContent('#status'), /Not in this section: Wnt4/);
+    assert.match(await page.textContent('#status'), /No spots in this section: Wnt4/);
     await page.goto(`${base}/viewer.html?s=nope`);
     await page.waitForSelector('[role=alert]');
   },

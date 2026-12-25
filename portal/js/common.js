@@ -29,6 +29,8 @@ export function el(tag, props = {}, ...children) {
   node.append(...children.flat().filter((c) => c != null && c !== false));
   return node;
 }
+/** Text with the gene symbols of the panels in italics, as children for el(). */
+export const withGenes = (m, text) => text.split(/([\w-]+)/).map((word) => (m.genes.includes(word) ? el('i', {}, word) : word));
 export const $ = (sel) => document.querySelector(sel);
 export const fmt = (n) => n.toLocaleString('en-US');
 export const fmtBytes = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`);

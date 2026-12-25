@@ -1,4 +1,4 @@
-import { $, DATA, PANEL, el, fmt, geneSearch, geneUrl, label, markerLegend, panelsOf, start, storyUrl, viewerUrl } from './common.js';
+import { $, DATA, PANEL, el, fmt, geneSearch, geneUrl, label, markerLegend, panelsOf, start, storyUrl, viewerUrl, withGenes } from './common.js';
 import { PAPER, STORIES, figName } from './paper.js';
 
 start('home', (m) => {
@@ -9,7 +9,7 @@ start('home', (m) => {
 
   $('#stories').append(...STORIES.map((s) => el('a', { class: 'card', href: storyUrl(s) },
     el('img', { src: `${DATA}/stories/${s.id}.webp`, alt: '', loading: 'lazy', width: 800, height: 500 }),
-    el('div', { class: 'body' }, el('h3', {}, s.title), el('p', { class: 'small muted' }, s.text),
+    el('div', { class: 'body' }, el('h3', {}, withGenes(m, s.title)), el('p', { class: 'small muted' }, withGenes(m, s.text)),
       el('p', { class: 'small muted' }, `${PANEL[s.panel].title}. See ${figName(s.fig)}.`)))));
 
   for (const panel of ['head', 'body']) {

@@ -1,4 +1,4 @@
-import { $, COLOURS, DATA, PANEL, el, findGenes, fmt, geneSearch, geneUrl, label, normalise, panelIcon, panelsOf, start, storyUrl, viewerUrl } from './common.js';
+import { $, COLOURS, DATA, PANEL, el, findGenes, fmt, geneSearch, geneUrl, label, normalise, panelIcon, panelsOf, start, storyUrl, viewerUrl, withGenes } from './common.js';
 import { GENE_NOTES, PAPER, STORIES, figName, figUrl } from './paper.js';
 import { blur, paint, rampCss, topValue } from './density.js';
 
@@ -58,7 +58,7 @@ async function panelBlock(m, gene, panel) {
   const cards = sections.map((s, i) => {
     const measured = gene in s.counts;
     const canvas = el('canvas', { role: 'img', 'aria-label': measured
-      ? `Density of ${gene} in ${label(s)}, ${fmt(s.counts[gene])} transcripts` : `${gene} is not in the file of ${label(s)}` });
+      ? `Density of ${gene} in ${label(s)}, ${fmt(s.counts[gene])} transcripts` : `${gene} has no spots in the file of ${label(s)}` });
     loadImage(`${DATA}/thumbs/${s.id}_dapi.webp`).then((dapi) => drawMap(canvas, m, s, dapi, maps[i], top)).catch(console.error);
     return el('a', { class: 'card', 'data-section': s.id, href: viewerUrl(s.id, measured ? [gene] : []) }, canvas,
       el('div', { class: 'body' }, el('h3', {}, label(s)),
@@ -66,12 +66,12 @@ async function panelBlock(m, gene, panel) {
           el('div', { class: 'row small muted num' }, el('span', {}, `${fmt(s.counts[gene])} transcripts`),
             el('span', {}, `${share(s) < 0.1 ? '<0.1' : share(s).toFixed(1)} per 10,000`)),
           el('div', { class: 'meter', 'aria-hidden': 'true' }, el('span', { style: `width:${(share(s) / maxShare) * 100}%` })),
-        ] : el('p', { class: 'small muted' }, 'Not in this section\'s file')));
+        ] : el('p', { class: 'small muted' }, 'No spots in this section\'s file')));
   });
   return el('section', { class: 'block' },
     el('div', { class: 'panel-head' },
       el('div', { class: 'with-icon' }, panelIcon(panel), el('div', {}, el('h2', {}, `${PANEL[panel].title} sections`),
-        el('p', { class: 'muted small', style: 'margin-top:.3rem' }, 'White bar: 100 µm. Lower bar: share of all transcripts in the section.'))),
+        el('p', { class: 'muted small', style: 'margin-top:.3rem' }, 'Smoothed density maps with the same colour scale for all sections. White bar: 100 µm. Lower bar: share of all transcripts detected in the section.'))),
       el('div', { class: 'scale' }, el('span', {}, 'Transcripts per 100 µm²'), el('div', { class: 'ramp', style: `background:${rampCss(COLOUR)}` }),
         el('div', { class: 'ends num' }, el('span', {}, '0'), el('span', {}, `${perArea >= 10 ? Math.round(perArea) : perArea.toPrecision(2)} or more`)))),
     el('div', { class: panel === 'body' ? 'cards wide' : 'cards' }, cards));
@@ -94,11 +94,11 @@ start('gene', async (m) => {
   const total = m.sections.reduce((n, s) => n + (s.counts[gene] ?? 0), 0);
   $('#main').append(el('div', { class: 'page-head' },
     el('h1', { class: 'gene' }, gene),
-    el('p', { class: 'muted num' }, `${fmt(total)} transcripts in the ${panels.map((p) => PANEL[p].panel).join(' and the ')}`),
-    info && el('p', { style: 'max-width:75ch' }, info.text, ' ', el('a', { href: figUrl(info.fig) }, `${figName(info.fig)}, eLife 2025`)),
+    el('p', { class: 'muted num' }, `${fmt(total)} transcripts detected with the ${panels.map((p) => PANEL[p].panel).join(' and the ')}`),
+    info && el('p', { style: 'max-width:75ch' }, withGenes(m, info.text), ' ', el('a', { href: figUrl(info.fig) }, `${figName(info.fig)}, eLife 2025`)),
     el('div', { class: 'tags' },
       el('a', { class: 'button', href: m.flybase[gene] ? `https://flybase.org/reports/${m.flybase[gene]}` : `https://flybase.org/search/${encodeURIComponent(gene)}` }, 'FlyBase'),
       !info && el('a', { class: 'button', href: PAPER.elife }, 'Paper'),
-      stories.map((s) => el('a', { class: 'button', href: storyUrl(s) }, s.title)))));
+      stories.map((s) => el('a', { class: 'button', href: storyUrl(s) }, withGenes(m, s.title))))));
   for (const p of panels) $('#main').append(await panelBlock(m, gene, p));
 });
