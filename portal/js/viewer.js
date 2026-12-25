@@ -1,5 +1,5 @@
 /* global OpenSeadragon */
-import { $, DATA, PANEL, colourOf, el, findGenes, fmt, geneUrl, label, panelIcon, start, withGenes } from './common.js';
+import { $, DATA, PANEL, colourOf, el, findGenes, fmt, geneUrl, label, panelIcon, panelsOf, start, withGenes } from './common.js';
 import { STORIES, figName } from './paper.js';
 import { blur, paint, rampCss, topValue } from './density.js';
 import { PointLayer } from './points.js';
@@ -117,12 +117,13 @@ start('viewer', async (m) => {
     }
     renderSoon();
   }
+  const hasSpots = (s) => s.gene in state.section.counts;
   function addGene({ gene, colour, size = 1 }, i = state.slots.indexOf(null)) {
-    if (state.slots.some((s) => s?.gene === gene) || !(gene in state.section.counts)) return;
+    if (state.slots.some((s) => s?.gene === gene)) return;
     if (i < 0) i = state.slots.length;
     const slot = { gene, on: true, colour: colour ?? colourOf(i), size };
     state.slots[i] = slot;
-    load(slot);
+    if (hasSpots(slot)) load(slot);
   }
   function removeGene(gene) {
     const i = state.slots.findIndex((s) => s?.gene === gene);
@@ -136,7 +137,10 @@ start('viewer', async (m) => {
     state.slots = Array(genes.length).fill(null); state.solo = null;
     const missing = [];
     genes.map((g) => (typeof g === 'string' ? { gene: g } : g)).forEach((g, i) => {
-      if (g?.gene) (g.gene in state.section.counts ? addGene(g, i) : missing.push(g.gene));
+      if (!g?.gene) return;
+      if (!hasSpots(g)) missing.push(g.gene);
+      // A gene without spots here stays in the list, so it returns in the next section.
+      if (panelsOf(m, g.gene).includes(state.section.panel)) addGene(g, i);
     });
     say(missing.length ? `No spots in this section: ${missing.join(', ')}` : null);
     render();
@@ -212,7 +216,7 @@ start('viewer', async (m) => {
   const slider = (id, text, key, min, max) => el('label', { class: 'control' }, text, el('input', { id, type: 'range', min, max, step: 0.1, value: state[key],
     oninput: (e) => { state[key] = +e.target.value; applyDapi(); redraw(); }, onchange: writeUrl }));
   const sizeControl = slider('size', 'Size of all spots', 'size', 0.4, 4);
-  const densityNote = el('p', { class: 'small muted', style: 'margin-top:.7rem' });
+  const densityNote = el('p', { class: 'small muted', style: 'margin-top:.75rem' });
   const exportWidth = el('select', { id: 'export-width', onchange: () => describeExport() },
     el('option', { value: 89 }, 'One column, 89 mm'), el('option', { value: 183, selected: true }, 'Two columns, 183 mm'),
     el('option', { value: 'native' }, 'Largest, up to 60 megapixels'));
@@ -222,7 +226,7 @@ start('viewer', async (m) => {
   const icon = panelIcon(state.section.panel);
   const files = el('p', { class: 'small muted' });
   $('#side').append(
-    el('div', { class: 'with-icon' }, icon, el('div', { style: 'flex:1;min-width:0' }, el('h1', {}, 'Section'), el('div', { style: 'margin-top:.4rem' }, select))),
+    el('div', { class: 'with-icon' }, icon, el('div', { style: 'flex:1;min-width:0' }, el('h1', {}, 'Section'), el('div', { style: 'margin-top:.5rem' }, select))),
     el('div', {}, el('h2', {}, 'Display'), seg, sizeControl, slider('dapi', 'DAPI brightness', 'dapi', 0, 3)),
     el('div', {}, heading, el('div', { class: 'gene-buttons' }, showAll, clear), picked, densityNote),
     el('div', {}, el('h2', {}, 'Add genes'), filter, allGenes),
@@ -246,26 +250,26 @@ start('viewer', async (m) => {
     if (!renderQueued) { renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); }
   }
   function render() {
-    const shown = state.slots.filter(Boolean).length, all = Object.keys(state.section.counts).length, few = shown <= FEW;
+    const listed = state.slots.filter(Boolean), shown = listed.filter(hasSpots).length, all = Object.keys(state.section.counts).length, few = listed.length <= FEW;
     heading.textContent = shown ? `Genes shown (${shown})` : 'Genes shown';
     showAll.textContent = `Show all ${all} genes`;
     showAll.disabled = shown === all;
-    clear.disabled = !shown;
+    clear.disabled = !listed.length;
     picked.classList.toggle('many', !few);
     select.value = state.section.id;
     icon.src = `portal/img/${state.section.panel}.png`;
-    picked.replaceChildren(...state.slots.map((s, i) => s && el('li', { class: s.on ? '' : 'off' },
+    picked.replaceChildren(...state.slots.map((s, i) => s && el('li', { class: s.on && hasSpots(s) ? '' : 'off' },
       el('input', { type: 'color', value: s.colour, 'aria-label': `Colour of ${s.gene}`, title: 'Change colour',
         oninput: (e) => { s.colour = e.target.value; s.grid = null; redraw(); }, onchange: () => render() }),
       el('a', { class: 'gene', href: geneUrl(s.gene), title: `Compare ${s.gene} across sections`,
         onmouseenter: () => { state.solo = s.gene; redraw(); }, onmouseleave: () => { state.solo = null; redraw(); } }, s.gene),
-      el('span', { class: 'small muted num' }, s.xy ? fmt(s.xy.length / 2) : 'loading'),
-      el('button', { type: 'button', 'aria-pressed': String(s.on), 'aria-label': `Show ${s.gene}`, onclick: () => { s.on = !s.on; state.solo = null; render(); } }, s.on ? 'Hide' : 'Show'),
+      hasSpots(s) ? el('span', { class: 'small muted num' }, s.xy ? fmt(s.xy.length / 2) : 'loading') : el('span', { class: 'small muted no-spots' }, 'no spots'),
+      hasSpots(s) && el('button', { type: 'button', 'aria-pressed': String(s.on), 'aria-label': `Show ${s.gene}`, onclick: () => { s.on = !s.on; state.solo = null; render(); } }, s.on ? 'Hide' : 'Show'),
       el('button', { type: 'button', 'aria-label': `Remove ${s.gene}`, onclick: () => removeGene(s.gene) }, '✕'),
-      state.mode === 'points' && !few && el('button', { type: 'button', class: 'size-button', 'aria-expanded': String(!!s.open), 'aria-label': `Change spot size of ${s.gene}`,
+      state.mode === 'points' && !few && hasSpots(s) && el('button', { type: 'button', class: 'size-button', 'aria-expanded': String(!!s.open), 'aria-label': `Change spot size of ${s.gene}`,
         onclick: () => { s.open = !s.open; render(); } }, 'Size'),
-      state.mode === 'points' && (few || s.open) && geneSize(s))).filter(Boolean));
-    if (!picked.children.length) picked.append(el('li', { class: 'muted', style: 'display:block;padding:.5rem .7rem' }, 'Add a gene from the list below.'));
+      state.mode === 'points' && (few || s.open) && hasSpots(s) && geneSize(s))).filter(Boolean));
+    if (!picked.children.length) picked.append(el('li', { class: 'muted', style: 'display:block;padding:.5rem .75rem' }, 'Add a gene from the list below.'));
     renderAll();
     seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
     sizeControl.hidden = state.mode !== 'points';
@@ -287,7 +291,7 @@ start('viewer', async (m) => {
     allGenes.replaceChildren(...names.map((g) => el('li', {}, el('button', { type: 'button', 'aria-pressed': String(on.has(g)),
       onclick: () => { if (on.has(g)) removeGene(g); else { addGene({ gene: g }); render(); } } },
       el('span', { class: 'gene' }, g), el('span', { class: 'small muted num' }, fmt(state.section.counts[g]))))));
-    if (!names.length) allGenes.append(el('li', { class: 'small muted', style: 'padding:.5rem .8rem' }, 'No matching gene in this section'));
+    if (!names.length) allGenes.append(el('li', { class: 'small muted', style: 'padding:.5rem .75rem' }, 'No matching gene in this section'));
   }
   const applyDapi = () => { $('#osd').style.filter = `brightness(${state.dapi})`; };
 

@@ -181,6 +181,30 @@ const tests = {
       assert.ok(difference < 3, `${mode}: mean difference ${difference}`);
     }
   },
+  async 'viewer: a gene without spots in one section returns in the next'(page) {
+    await page.goto(`${base}/viewer.html?s=head_Slide3_B2-3&g=Wnt4,pros&c=ff0000`);
+    await loaded(page, 2);
+    await page.selectOption('#side select', 'head_Slide1_A8-1');
+    await loaded(page, 1);
+    assert.equal(await page.textContent('.picked .no-spots'), 'no spots');
+    assert.equal(new URL(page.url()).searchParams.get('g'), 'Wnt4,pros');
+    await page.selectOption('#side select', 'head_Slide3_C2');
+    await loaded(page, 2);
+    assert.equal(await page.inputValue('[aria-label="Colour of Wnt4"]'), '#ff0000');
+    // A gene of the other panel is reported, not kept.
+    await page.goto(`${base}/viewer.html?s=head_Slide3_C2&g=Act88F,pros`);
+    await loaded(page, 1);
+    assert.match(await page.textContent('#status'), /Act88F/);
+    assert.equal(await page.locator('.picked li').count(), 1);
+  },
+  async 'gene: ey and sens carry the Slide1 warning'(page) {
+    for (const g of ['ey', 'sens']) {
+      await page.goto(`${base}/gene.html?g=${g}`);
+      await page.waitForSelector('.page-head');
+      assert.match(await page.textContent('.page-head'), /do not read this as absence of expression/);
+      assert.equal(await page.locator('.page-head a[href*="undefined"]').count(), 0);
+    }
+  },
   async 'viewer: missing genes and unknown sections are explained'(page) {
     await page.goto(`${base}/viewer.html?s=head_Slide1_A8-1&g=Wnt4,pros`);
     await loaded(page, 1);
