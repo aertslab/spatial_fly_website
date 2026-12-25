@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Downloads: Spatial Fly</title>
+  <meta name="description" content="Transcript tables and DAPI images for every section of the Spatial Fly dataset.">
+  <meta property="og:title" content="Downloads: Spatial Fly">
+  <meta property="og:description" content="Transcript tables and DAPI images for every section of the Spatial Fly dataset.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#07090d">
+  <link rel="icon" href="portal/img/logo.png">
+  <link rel="stylesheet" href="portal/css/site.css">
+  <script type="module" src="portal/js/downloads.js"></script>
+</head>
+<body>
+<noscript><p class="wrap notice">This portal needs JavaScript. The raw data are in the <code>head/</code> and <code>body/</code> folders.</p></noscript>
+<main id="main" class="wrap">
+  <div class="page-head">
+    <h1>Downloads</h1>
+    <p class="muted" style="max-width:70ch">Each section has a table with one row per detected mRNA molecule, and the matching DAPI image. Please cite <a href="https://doi.org/10.7554/eLife.92618">Janssens et al., eLife 2025</a>.</p>
+  </div>
+  <section id="head"><div class="with-icon"><img class="panel-icon" src="portal/img/head.png" alt="" width="100" height="70"><h2>Head sections</h2></div></section>
+  <section id="body" class="block"><div class="with-icon"><img class="panel-icon" src="portal/img/body.png" alt="" width="100" height="70"><h2>Body sections</h2></div></section>
+  <section class="block">
+    <h2>File format</h2>
+    <p class="lead">The CSV columns are <code>x</code>, <code>y</code>, <code>z</code> and <code>gene</code>. <code>x</code> and <code>y</code> are pixels of the DAPI image, counted from the top left. One pixel is 0.138 µm. <code>z</code> is the image plane. <i>ninaE</i> was overexposed and was not analysed; its spots are still in the tables of head sections Slide1_A8-1 and Slide1_A8-2. </p>
+    <p class="lead"><b>Slide1_A8-1 and Slide1_A8-2:</b> several genes that are found in all other head sections are missing or nearly missing here. <i>Wnt4</i> and <i>Awh</i> have no spots, <i>Gad1</i> and <i>hth</i> five or fewer, and <i>ey</i> and <i>scro</i> 13 or fewer. The tables list only detected spots, so they cannot show whether a gene was not measured or not detected. Do not read these gaps as absence of expression.</p>
+<pre><code>import pandas as pd
+
+spots = pd.read_csv("Slide3_B2-3_results_R_round.csv")
+spots[["x_um", "y_um"]] = spots[["x", "y"]] * 0.138
+spots["gene"].value_counts()</code></pre>
+  </section>
+</main>
+</body>
+</html>

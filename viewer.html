@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Section viewer: Spatial Fly</title>
+  <meta name="description" content="Zoom into a fly section and see single mRNA molecules on the DAPI image.">
+  <meta property="og:title" content="Section viewer: Spatial Fly">
+  <meta property="og:description" content="Zoom into a fly section and see single mRNA molecules on the DAPI image.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#07090d">
+  <link rel="icon" href="portal/img/logo.png">
+  <link rel="stylesheet" href="portal/css/site.css">
+  <script src="portal/vendor/openseadragon.min.js"></script>
+  <script type="module" src="portal/js/viewer.js"></script>
+</head>
+<body class="viewer-page">
+<noscript><p class="wrap notice">This portal needs JavaScript. The raw data are in the <code>head/</code> and <code>body/</code> folders.</p></noscript>
+<main id="main" class="viewer">
+  <div class="stage" id="stage">
+    <div id="osd"></div>
+    <canvas class="overlay" id="density"></canvas>
+    <canvas class="overlay" id="points"></canvas>
+    <div class="zoom">
+      <button class="button" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+      <button class="button" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      <button class="button" id="zoom-fit" type="button" aria-label="Show whole section" title="Show whole section">⤢</button>
+    </div>
+    <div class="status" id="status" role="status" hidden></div>
+    <div class="tip gene" id="tip" hidden></div>
+    <div class="scalebar" id="scalebar"></div>
+  </div>
+  <aside class="side" id="side" aria-label="Controls"></aside>
+</main>
+</body>
+</html>

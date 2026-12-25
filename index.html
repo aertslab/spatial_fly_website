@@ -1,323 +1,78 @@
 <!DOCTYPE html>
-<html style="font-size: 16px;" lang="nl"><head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta charset="utf-8">
-    <meta name="keywords" content="​your success">
-    <meta name="description" content="">
-    <title>Contact 1</title>
-    <link rel="stylesheet" href="nicepage.css" media="screen">
-    <link rel="stylesheet" href="spatial.css" media="screen">
-    <script class="u-script" type="text/javascript" src="jquery-1.9.1.min.js" defer=""></script>
-    <script class="u-script" type="text/javascript" src="nicepage.js" defer=""></script>
-    <meta name="generator" content="Nicepage 4.21.19, nicepage.com">
-    <link id="u-theme-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,100i,300,300i,400,400i,500,500i,700,700i,900,900i|Open+Sans:300,300i,400,400i,500,500i,600,600i,700,700i,800,800i">
-    
-    
-    
-    
-    <script type="application/ld+json">{
-		"@context": "http://schema.org",
-		"@type": "Organization",
-		"name": ""
-}</script>
-    <meta name="theme-color" content="#554bf2">
-    <meta property="og:title" content="Contact 1">
-    <meta property="og:type" content="website">
-  </head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spatial Fly: spatial transcriptomics of the adult Drosophila head and body</title>
+  <meta name="description" content="See where 100 genes are expressed in the adult fly head and 50 genes in the body, transcript by transcript. Data from Janssens et al., eLife 2025.">
+  <meta property="og:title" content="Spatial Fly: spatial transcriptomics of the adult Drosophila head and body">
+  <meta property="og:description" content="See where 100 genes are expressed in the adult fly head and 50 genes in the body, transcript by transcript. Data from Janssens et al., eLife 2025.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#07090d">
+  <link rel="icon" href="portal/img/logo.png">
+  <link rel="stylesheet" href="portal/css/site.css">
+  <script type="module" src="portal/js/home.js"></script>
+</head>
+<body class="home">
+<noscript><p class="wrap notice">This portal needs JavaScript. The raw data are in the <code>head/</code> and <code>body/</code> folders.</p></noscript>
+<main id="main">
+  <div class="hero">
+    <div class="wrap hero-text">
+      <div>
+        <h1>Where is your gene expressed in the adult fly?</h1>
+        <p>Explore <span id="total">10 million</span> mRNA molecules detected in sections of the adult <i>Drosophila</i> head (100 genes) and body (50 genes) with Molecular Cartography, a multiplexed single-molecule FISH method.</p>
+      </div>
+      <div class="hero-find">
+        <div id="search"></div>
+        <div class="tags" id="examples"></div>
+      </div>
+    </div>
+    <a class="hero-image" href="viewer.html?s=body_Slide3_D1-1&amp;g=Act88F,elav,alphaTry,AkhR,TpnC41C"><img src="portal/data/thumbs/body_Slide3_D1-1_large.webp" alt="Sagittal section of an adult male fly, with marker genes for flight muscle, neurons, gut, fat body and leg muscle in colour. Opens the section viewer." fetchpriority="high"></a>
+    <div class="wrap" id="hero-legend"></div>
+  </div>
 
+  <section class="wrap block" id="findings">
+    <h2>Start from a finding in the paper</h2>
+    <p class="lead">Each view shows the measured transcripts for one result. The section shown may differ from the one in the figure.</p>
+    <div class="cards stories" id="stories"></div>
+  </section>
 
+  <section class="wrap block" id="sections">
+    <div class="with-icon"><img class="panel-icon" src="portal/img/head.png" alt="" width="100" height="70"><div><h2>Head sections</h2><p class="muted">13 coronal sections from 12 animals of mixed sex, at different depths along the anterior-posterior axis.</p></div></div>
+    <div id="head-legend"></div><br>
+    <div class="cards" id="head-sections"></div>
+  </section>
 
+  <section class="wrap block">
+    <div class="with-icon"><img class="panel-icon" src="portal/img/body.png" alt="" width="100" height="70"><div><h2>Body sections</h2><p class="muted">5 sagittal sections through the middle of one male.</p></div></div>
+    <div id="body-legend"></div><br>
+    <div class="cards wide" id="body-sections"></div>
+  </section>
 
+  <section class="wrap block" id="genes">
+    <h2>All genes</h2>
+    <p class="lead">Pick a gene to compare it across all sections in which it was measured.</p>
+    <div class="gene-lists">
+      <div><div class="with-icon"><img class="panel-icon" src="portal/img/head.png" alt="" width="100" height="70"><h3>Head panel</h3></div><div class="tags" id="head-genes"></div></div>
+      <div><div class="with-icon"><img class="panel-icon" src="portal/img/body.png" alt="" width="100" height="70"><h3>Body panel</h3></div><div class="tags" id="body-genes"></div></div>
+    </div>
+  </section>
 
-  <body data-home-page="https://website3321541.nicepage.io/Contact-1.html?version=e12ed1d2-c416-42e0-8bab-675891ef2b82" data-home-page-title="Contact 1" class="u-body u-xl-mode" data-lang="nl">
-
-
-    <section class="u-align-center u-clearfix u-section-1" id="sec-2efa">
-      <div class="u-clearfix u-sheet u-sheet-1">
-        <h2 class="u-text u-text-default u-text-1">Sample Headline</h2>
-        <div class="u-carousel u-gallery u-gallery-slider u-layout-carousel u-lightbox u-no-transition u-show-text-on-hover u-gallery-1" id="carousel-d2d5" data-interval="5000" data-u-ride="carousel">
-          <ol class="u-absolute-hcenter u-carousel-indicators u-carousel-indicators-1">
-            <li data-u-target="#carousel-d2d5" data-u-slide-to="0" class="u-active u-grey-70 u-shape-circle" style="width: 10px; height: 10px;"></li>
-            <li data-u-target="#carousel-d2d5" data-u-slide-to="1" class="u-grey-70 u-shape-circle" style="width: 10px; height: 10px;"></li>
-          </ol>
-          <div class="u-carousel-inner u-gallery-inner" role="listbox">
-            <div class="u-active u-carousel-item u-effect-fade u-gallery-item u-carousel-item-1">
-              <div class="u-back-slide" data-image-width="1371" data-image-height="1080">
-                <img class="u-back-image u-expanded" src="images/head_slide3_B2-3_all_genes.png">
-              </div>
-              <div class="u-align-center u-over-slide u-shading u-valign-bottom u-over-slide-1">
-                <h3 class="u-gallery-heading">Head sample</h3>
-                <p class="u-gallery-text">100 genes</p>
-              </div>
-            </div>
-            <div class="u-carousel-item u-effect-fade u-gallery-item u-carousel-item-2">
-              <div class="u-back-slide" data-image-width="3371" data-image-height="1080">
-                <img class="u-back-image u-expanded" src="images/body_20254-Slide3_D1-2.png">
-              </div>
-              <div class="u-align-center u-over-slide u-shading u-valign-bottom u-over-slide-2">
-                <h3 class="u-gallery-heading">Body sample</h3>
-                <p class="u-gallery-text">50 genes</p>
-              </div>
-            </div>
-          </div>
-          <a class="u-absolute-vcenter u-carousel-control u-carousel-control-prev u-grey-70 u-icon-circle u-opacity u-opacity-70 u-spacing-10 u-text-white u-carousel-control-1" href="#carousel-d2d5" role="button" data-u-slide="prev">
-            <span aria-hidden="true">
-              <svg viewBox="0 0 451.847 451.847"><path d="M97.141,225.92c0-8.095,3.091-16.192,9.259-22.366L300.689,9.27c12.359-12.359,32.397-12.359,44.751,0
-c12.354,12.354,12.354,32.388,0,44.748L173.525,225.92l171.903,171.909c12.354,12.354,12.354,32.391,0,44.744
-c-12.354,12.365-32.386,12.365-44.745,0l-194.29-194.281C100.226,242.115,97.141,234.018,97.141,225.92z"></path></svg>
-            </span>
-            <span class="sr-only">
-              <svg viewBox="0 0 451.847 451.847"><path d="M97.141,225.92c0-8.095,3.091-16.192,9.259-22.366L300.689,9.27c12.359-12.359,32.397-12.359,44.751,0
-c12.354,12.354,12.354,32.388,0,44.748L173.525,225.92l171.903,171.909c12.354,12.354,12.354,32.391,0,44.744
-c-12.354,12.365-32.386,12.365-44.745,0l-194.29-194.281C100.226,242.115,97.141,234.018,97.141,225.92z"></path></svg>
-            </span>
-          </a>
-          <a class="u-absolute-vcenter u-carousel-control u-carousel-control-next u-grey-70 u-icon-circle u-opacity u-opacity-70 u-spacing-10 u-text-white u-carousel-control-2" href="#carousel-d2d5" role="button" data-u-slide="next">
-            <span aria-hidden="true">
-              <svg viewBox="0 0 451.846 451.847"><path d="M345.441,248.292L151.154,442.573c-12.359,12.365-32.397,12.365-44.75,0c-12.354-12.354-12.354-32.391,0-44.744
-L278.318,225.92L106.409,54.017c-12.354-12.359-12.354-32.394,0-44.748c12.354-12.359,32.391-12.359,44.75,0l194.287,194.284
-c6.177,6.18,9.262,14.271,9.262,22.366C354.708,234.018,351.617,242.115,345.441,248.292z"></path></svg>
-            </span>
-            <span class="sr-only">
-              <svg viewBox="0 0 451.846 451.847"><path d="M345.441,248.292L151.154,442.573c-12.359,12.365-32.397,12.365-44.75,0c-12.354-12.354-12.354-32.391,0-44.744
-L278.318,225.92L106.409,54.017c-12.354-12.359-12.354-32.394,0-44.748c12.354-12.359,32.391-12.359,44.75,0l194.287,194.284
-c6.177,6.18,9.262,14.271,9.262,22.366C354.708,234.018,351.617,242.115,345.441,248.292z"></path></svg>
-            </span>
-          </a>
+  <section class="wrap block" id="paper">
+    <div class="paper">
+      <div>
+        <h2>Spatial transcriptomics in the adult <i>Drosophila</i> brain and body</h2>
+        <p class="muted" style="margin-top:.8rem">The Fly Cell Atlas catalogued cell types from isolated nuclei, which loses their position in the tissue. This study measured selected genes directly in sections of the adult head and body. It assigns several previously uncharacterised brain clusters to a location, and describes subcellular mRNA patterns in the large flight muscle cells, tested in part with an independent method (HCR-FISH).</p>
+        <div class="buttons">
+          <a class="button primary" href="https://elifesciences.org/articles/92618">Read in eLife</a>
+          <a class="button" href="https://pubmed.ncbi.nlm.nih.gov/40100257/">PubMed</a>
+          <a class="button" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11919255/">PubMed Central</a>
+          <a class="button" href="https://github.com/aertslab/SpatialNF">SpatialNF pipeline</a>
         </div>
       </div>
-    </section>
-
-
-
-
-    <section class="u-clearfix u-section-2" id="sec-ab0b">
-      <div class="u-clearfix u-sheet u-sheet-1">
-        <div class="u-clearfix u-expanded-width u-layout-wrap u-layout-wrap-1">
-          <div class="u-layout">
-            <div class="u-layout-row">
-              <div class="u-container-style u-image u-layout-cell u-size-30 u-image-1" data-image-width="1371" data-image-height="1080">
-                <div class="u-container-layout u-container-layout-1">
-                  <h2 class="u-text u-text-body-alt-color u-text-default u-text-1">Spatial Head</h2>
-                  <p class="u-text u-text-body-alt-color u-text-default u-text-2">100 genes</p>
-                </div>
-              </div>
-              <div class="u-container-align-center u-container-style u-image u-layout-cell u-size-30 u-image-2" data-image-width="1371" data-image-height="1080">
-                <div class="u-container-layout u-valign-middle u-container-layout-2">
-                  <h2 class="u-align-center u-text u-text-body-alt-color u-text-default u-text-3">Spatial Body</h2>
-                  <p class="u-align-center u-text u-text-body-alt-color u-text-default u-text-4">50 genes</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-
-
-    <section class="u-clearfix u-container-align-center u-palette-1-base u-section-3" id="carousel_8717">
-      <div class="u-clearfix u-sheet u-valign-middle u-sheet-1">
-        <h2 class="u-align-center u-text u-text-body-alt-color u-text-1">Head Datasets</h2>
-        <div class="u-expanded-width u-list u-list-1">
-          <div class="u-repeater u-repeater-1">
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-white u-list-item-1">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-1">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide1_A8-1.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide1_A8-1/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-4">Slide1_A8-1</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide1_A8-1/data/images/Slide1_A8-1_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide1_A8-1/data/markers/Slide1_A8-1_results_R_round.csv" download>Download raw counts</a>
-                </p>
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-2">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-2">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide1_A8-2.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide1_A8-2/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-4">Slide1_A8-2</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide1_A8-2/data/images/Slide1_A8-2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide1_A8-2/data/markers/Slide1_A8-2_results_R_round.csv" download>Download raw counts</a>
-                </p>
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-3">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-3">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide3_A2.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide3_A2/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-6">Slide3_A2</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_A2/data/images/Slide3_A2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_A2/data/markers/Slide3_A2_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-4">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-4">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide3_B2-2.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide3_B2-2/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-8">Slide3_B2-2</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_B2-2/data/images/Slide3_B2-2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_B2-2/data/markers/Slide3_B2-2_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-5">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-5">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide3_B2-3.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide3_B2-3/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-10">Slide3_B2-3</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_B2-3/data/images/Slide3_B2-3_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_B2-3/data/markers/Slide3_B2-3_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-6">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-6">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide3_D2-2.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide3_D2-2/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-12">Slide3_D2-2</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_D2-2/data/images/Slide3_D2-2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_D2-2/data/markers/Slide3_D2-2_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-7">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-7">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide3_C2.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide3_C2/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-14">Slide3_C2</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_C2/data/images/Slide3_C2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_C2/data/markers/Slide3_C2_results_R_round.csv" download>Download raw counts</a>
-                </p>
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-8">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-8">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide3_D2-3.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide3_D2-3/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-16">Slide3_D2-3</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_D2-3/data/images/Slide3_D2-3_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide3_D2-3/data/markers/Slide3_D2-3_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-9">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-9">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide4_A1.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide4_A1/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-18">Slide4_A1</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_A1/data/images/Slide4_A1_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_A1/data/markers/Slide4_A1_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-9">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-9">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide4_A2.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide4_A2/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-18">Slide4_A2</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_A2/data/images/Slide4_A2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_A2/data/markers/Slide4_A2_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-9">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-9">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide4_B1.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide4_B1/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-18">Slide4_B1</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_B1/data/images/Slide4_B1_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_B1/data/markers/Slide4_B1_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-9">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-9">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide4_D2-1.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide4_D2-1/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-18">Slide4_D2-1</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_D2-1/data/images/Slide4_D2-1_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_D2-1/data/markers/Slide4_D2-1_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-9">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-9">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/head_Slide4_D2-3.png" alt="" data-image-width="1664" data-image-height="1000" data-href="head/head_Slide4_D2-3/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-18">Slide4_D2-3</h4>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_D2-3/data/images/Slide4_D2-3_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="head/head_Slide4_D2-3/data/markers/Slide4_D2-3_results_R_round.csv" download>Download raw counts</a>
-                </p>              
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    
-    
-    <section class="u-clearfix u-container-align-center u-palette-6-base u-section-3" id="carousel_8717">
-      <div class="u-clearfix u-sheet u-valign-middle u-sheet-1">
-        <h2 class="u-align-center u-text u-text-body-alt-color u-text-1">Body Datasets</h2>
-        <div class="u-expanded-width u-list u-list-1">
-          <div class="u-repeater u-repeater-1">
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-white u-list-item-1">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-1">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/body_20254-Slide3_D1-1.png" alt="" data-image-width="1664" data-image-height="1000" data-href="body/body_20254-Slide3_D1-1/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-4">Slide1_A8-1</h4>
-                <p class="u-text u-text-3"> <a href="body/body_20254-Slide3_D1-1/data/images/20254-Slide3_D1-1_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="body/body_20254-Slide3_D1-1/data/markers/20254-Slide3_D1-1_results_R_round.csv" download>Download raw counts</a>
-                </p>                  
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-2">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-2">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/body_20254-Slide3_D1-2.png" alt="" data-image-width="1664" data-image-height="1000" data-href="body/body_20254-Slide3_D1-2/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-4">Slide1_A8-2</h4>
-                <p class="u-text u-text-3"> <a href="body/body_20254-Slide3_D1-2/data/images/20254-Slide3_D1-2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="body/body_20254-Slide3_D1-2/data/markers/20254-Slide3_D1-2_results_R_round.csv" download>Download raw counts</a>
-                </p>                    
-              </p>
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-3">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-3">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/body_20254-Slide3_D2-1.png" alt="" data-image-width="1664" data-image-height="1000" data-href="body/body_20254-Slide3_D2-1/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-6">Slide3_A2</h4>
-                <p class="u-text u-text-3"> <a href="body/body_20254-Slide3_D2-2/data/images/20254-Slide3_D2-2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="body/body_20254-Slide3_D2-1/data/markers/20254-Slide3_D2-1_results_R_round.csv" download>Download raw counts</a>
-                </p>                  
-              </div>
-            </div>
-            <div class="u-container-style u-list-item u-repeater-item u-shape-rectangle u-video-cover u-white u-list-item-4">
-              <div class="u-container-layout u-similar-container u-valign-top u-container-layout-4">
-                <img class="u-expanded-width u-image u-image-default u-image-1" src="images/body_20254-Slide3_D2-2.png" alt="" data-image-width="1664" data-image-height="1000" data-href="body/body_20254-Slide3_D2-2/index.html">
-                <h4 class="u-text u-text-palette-1-base u-text-8">Slide3_B2-2</h4>
-                <p class="u-text u-text-3"> <a href="body/body_20254-Slide3_D2-2/data/images/20254-Slide3_D2-2_DAPI_R.tiff.gz" download>Download raw image</a>
-                </p>
-                <p class="u-text u-text-3"> <a href="body/body_20254-Slide3_D2-2/data/markers/20254-Slide3_D2-2_results_R_round.csv" download>Download raw counts</a>
-                </p>                  
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-
-    <section class="u-backlink u-clearfix u-grey-80">
-      <p class="u-text">
-        <span>Powered by </span>
-      </p>
-      <a class="u-link" href="https://tissuumaps.github.io/" target="_blank">
-        <span>TissUUmaps</span>
-      </a>. 
-    </section>
-  
-</body></html>
+      <div class="cite"><h3>Cite the data</h3><p class="muted" id="citation" style="margin-top:.4rem"></p><button class="button" id="copy" type="button">Copy citation</button></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
