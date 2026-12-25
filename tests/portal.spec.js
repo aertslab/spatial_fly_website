@@ -78,15 +78,36 @@ const tests = {
     });
     assert.deepEqual(pixel, [0x3d, 0x9b, 0xff, 255]);
   },
-  async 'viewer: genes can be hidden, removed, added up to five, and fast changes settle'(page) {
+  async 'viewer: all genes at once, with distinct colours, the same link and a legend in the image'(page) {
+    const s = section('head_Slide3_B2-2'), n = Object.keys(s.counts).length;
+    await page.goto(`${base}/viewer.html?s=${s.id}&g=para,ninaC`);
+    await page.click('#show-all');
+    await loaded(page, n);
+    const colours = await page.$$eval('.picked input[type=color]', (cs) => cs.map((c) => c.value));
+    assert.deepEqual(colours.slice(0, 5), ['#3d9bff', '#ff7a2e', '#00c9a0', '#ffe04a', '#e85bd0']);
+    assert.equal(new Set(colours).size, n);
+    const shown = await page.$$eval('.picked li > .num', (e) => e.reduce((sum, x) => sum + +x.textContent.replaceAll(',', ''), 0));
+    assert.equal(shown, s.total);
+    await page.click('[aria-label="Change spot size of pros"]');
+    await page.locator('[aria-label="Spot size of pros"]').fill('3');
+    await page.reload();
+    await loaded(page, n);
+    assert.deepEqual(await page.$$eval('.picked input[type=color]', (cs) => cs.map((c) => c.value)), colours);
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-png')]);
+    assert.equal(d.suggestedFilename(), `${s.id}_${n}-genes_4323px.png`);
+    const png = fs.readFileSync(await d.path()), height = png.readUInt32BE(20).toLocaleString('en-US');
+    assert.ok((await page.textContent('#export-note')).includes(`× ${height} pixels`), height);
+    await page.click('#clear');
+    await page.waitForFunction(() => /&g=(&|$)/.test(location.search));
+  },
+  async 'viewer: genes can be hidden, removed and added, and fast changes settle'(page) {
     await page.goto(`${base}/viewer.html?s=body_Slide3_B2&g=Act88F,Mhc,sls,elav`);
     await page.selectOption('#side select', 'body_Slide3_D1-2');
     await page.click('[aria-label="Remove Mhc"]');
     await loaded(page, 3);
     assert.equal(await page.textContent('.picked li:first-child > .num'), section('body_Slide3_D1-2').counts.Act88F.toLocaleString('en-US'));
     for (const g of ['repo', 'esg', 'Hml']) { await page.fill('#side input[type=search]', g); await page.click('.all-genes button'); }
-    assert.match(await page.textContent('#status'), /Up to 5 genes/);
-    await loaded(page, 5);
+    await loaded(page, 6);
     await page.click('[aria-label="Show sls"]');
     assert.equal(await page.getAttribute('[aria-label="Show sls"]', 'aria-pressed'), 'false');
   },

@@ -5,6 +5,11 @@ export const DPI = 600;
 export const MAX_PIXELS = 60e6; // larger canvases fail in some browsers
 const BLOCK = 2048; // WebGL draws the spots in blocks, because its canvas size is limited
 
+const COLUMN = 118, ROW = 21; // legend below the image, in CSS pixels
+const columns = (w) => Math.max(1, Math.floor((w - 24) / COLUMN));
+/** Height of the gene legend below an image `w` CSS pixels wide. Up to ten genes are named inside the image instead. */
+export const legendHeight = (n, w) => (n > 10 ? Math.ceil(n / columns(w)) * ROW + 24 : 0);
+
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 /** Pixel size of an export `width` pixels wide with the shape of the view, reduced if it is too large. */
@@ -59,11 +64,13 @@ function drawSpots(ctx, genes, rect, k, w, h) {
  * rect: view in image pixels {x, y, w, h}; genes: [{gene, xy, colour, point, grid}], `point` in output pixels;
  * bar: {um, text} or null; labels: {title, genes} or null; ui: output pixels per CSS pixel.
  */
-export async function renderView({ source, rect, width, height, brightness, mode, genes, gridSize, umPerPx, bar, labels, ui }) {
-  const out = canvas(width, height), ctx = out.getContext('2d'), k = width / rect.w;
+export async function renderView({ source, rect, width, height, legend, brightness, mode, genes, gridSize, umPerPx, bar, labels, ui }) {
+  const out = canvas(width, height + legend), ctx = out.getContext('2d'), k = width / rect.w;
   if (!ctx) throw new Error('This image is too large for your browser. Choose a smaller size.');
   ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, width, height);
+  ctx.fillRect(0, 0, width, height + legend);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, width, height); ctx.clip(); // keep the legend free
   await drawDapi(ctx, source, rect, k, brightness);
   if (mode === 'points') drawSpots(ctx, genes, rect, k, width, height);
   else {
@@ -74,6 +81,7 @@ export async function renderView({ source, rect, width, height, brightness, mode
     for (const g of genes) ctx.drawImage(g.grid, 0, 0);
     ctx.restore();
   }
+  ctx.restore();
   ctx.scale(ui, ui);
   const w = width / ui, h = height / ui;
   ctx.shadowColor = '#000';
@@ -93,11 +101,11 @@ export async function renderView({ source, rect, width, height, brightness, mode
     ctx.fillText(labels.title, 16, 26);
     ctx.font = 'italic 14px Arial, sans-serif';
     labels.genes.forEach((g, i) => {
-      const y = 48 + 21 * i;
+      const n = columns(w), x = legend ? (i % n) * COLUMN : 0, y = legend ? h + 24 + ROW * Math.floor(i / n) : 48 + ROW * i;
       ctx.fillStyle = g.colour;
-      ctx.beginPath(); ctx.arc(21, y - 5, 5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 21, y - 5, 5, 0, 7); ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.fillText(g.gene, 33, y);
+      ctx.fillText(g.gene, x + 33, y);
     });
   }
   return out;

@@ -1,12 +1,12 @@
 /* global OpenSeadragon */
-import { $, COLOURS, DATA, PANEL, el, findGenes, fmt, geneUrl, label, panelIcon, start } from './common.js';
+import { $, DATA, PANEL, colourOf, el, findGenes, fmt, geneUrl, label, panelIcon, start } from './common.js';
 import { STORIES, figName } from './paper.js';
 import { blur, paint, rampCss, topValue } from './density.js';
 import { PointLayer } from './points.js';
-import { DPI, exportSize, pngBlob, renderView } from './export.js';
+import { DPI, exportSize, legendHeight, pngBlob, renderView } from './export.js';
 
 const GRID = 36; // density square in pixels: the ~5 µm grid of the paper
-const MAX_GENES = COLOURS.length;
+const FEW = 5; // up to this many genes, every gene shows its size slider and density scale
 const DEFAULTS = { mode: 'points', size: 1, dapi: 1 };
 const DEFAULT_GENES = { head: ['para', 'ninaC', 'alrm'], body: ['Act88F', 'elav', 'alphaTry'] };
 
@@ -22,7 +22,7 @@ start('viewer', async (m) => {
   };
   const state = {
     section: byId[asked] ?? byId['head_Slide3_B2-3'],
-    slots: Array(MAX_GENES).fill(null), // {gene, on, colour, size, xy, grid}; the position sets the default colour
+    slots: [], // {gene, on, colour, size, xy, grid}; the position sets the default colour
     mode: params.get('mode') === 'density' ? 'density' : 'points',
     size: number('size', 0.4, 4), dapi: number('dapi', 0, 3),
     solo: null, // gene under the pointer in the list
@@ -115,12 +115,12 @@ start('viewer', async (m) => {
       console.error(e);
       if (section === state.section && state.slots.includes(slot)) say(`${slot.gene} could not be loaded. Remove it and try again.`);
     }
-    render();
+    renderSoon();
   }
   function addGene({ gene, colour, size = 1 }, i = state.slots.indexOf(null)) {
     if (state.slots.some((s) => s?.gene === gene) || !(gene in state.section.counts)) return;
-    if (i < 0) return say(`Up to ${MAX_GENES} genes can be shown. Remove one first.`);
-    const slot = { gene, on: true, colour: colour ?? COLOURS[i], size };
+    if (i < 0) i = state.slots.length;
+    const slot = { gene, on: true, colour: colour ?? colourOf(i), size };
     state.slots[i] = slot;
     load(slot);
   }
@@ -133,9 +133,9 @@ start('viewer', async (m) => {
   /** genes: names, or {gene, colour, size}; empty entries keep a colour free. */
   function setGenes(genes) {
     state.slots.forEach((s) => points.drop(s?.xy));
-    state.slots.fill(null); state.solo = null;
+    state.slots = Array(genes.length).fill(null); state.solo = null;
     const missing = [];
-    genes.slice(0, MAX_GENES).map((g) => (typeof g === 'string' ? { gene: g } : g)).forEach((g, i) => {
+    genes.map((g) => (typeof g === 'string' ? { gene: g } : g)).forEach((g, i) => {
       if (g?.gene) (g.gene in state.section.counts ? addGene(g, i) : missing.push(g.gene));
     });
     say(missing.length ? `Not in this section: ${missing.join(', ')}` : null);
@@ -177,12 +177,13 @@ start('viewer', async (m) => {
     return t && [(stage.clientWidth / 2 - t.tx) / t.k, (stage.clientHeight / 2 - t.ty) / t.k, stage.clientWidth / t.k].map(Math.round);
   }
   function writeUrl() {
+    while (state.slots.length && !state.slots.at(-1)) state.slots.pop();
     const genes = state.slots.map((s) => (s ? encodeURIComponent(s.gene) : ''));
     let url = `viewer.html?s=${encodeURIComponent(state.section.id)}&g=${genes.join(',').replace(/,+$/, '')}`;
     const v = currentView() ?? pendingView; // keep the asked view while the image loads
     if (v) url += `&v=${v.join(',')}`;
     const own = (f) => state.slots.map((s, i) => (s && f(s, i)) || '').join(',').replace(/,+$/, '');
-    const colours = own((s, i) => s.colour !== COLOURS[i] && s.colour.slice(1)), sizes = own((s) => s.size !== 1 && String(s.size));
+    const colours = own((s, i) => s.colour !== colourOf(i) && s.colour.slice(1)), sizes = own((s) => s.size !== 1 && String(s.size));
     if (colours) url += `&c=${colours}`;
     if (sizes) url += `&gs=${sizes}`;
     for (const key of ['mode', 'size', 'dapi']) if (state[key] !== DEFAULTS[key]) url += `&${key}=${state[key]}`;
@@ -190,6 +191,12 @@ start('viewer', async (m) => {
   }
 
   // ---- side panel --------------------------------------------------------------
+  const heading = el('h2', {}, 'Genes shown');
+  const showAll = el('button', { class: 'button small', type: 'button', id: 'show-all', onclick: () => {
+    for (const g of Object.keys(state.section.counts)) addGene({ gene: g });
+    render();
+  } });
+  const clear = el('button', { class: 'button small', type: 'button', id: 'clear', onclick: () => setGenes([]) }, 'Clear');
   const picked = el('ul', { class: 'picked' });
   const allGenes = el('ul', { class: 'all-genes' });
   const filter = el('input', { type: 'search', placeholder: 'Filter genes', 'aria-label': 'Filter genes', oninput: () => renderAll() });
@@ -210,13 +217,14 @@ start('viewer', async (m) => {
     el('option', { value: 89 }, 'One column, 89 mm'), el('option', { value: 183, selected: true }, 'Two columns, 183 mm'),
     el('option', { value: 'native' }, 'Largest, up to 60 megapixels'));
   const exportNote = el('p', { class: 'small muted num', id: 'export-note' });
-  const withBar = el('input', { type: 'checkbox', checked: true }), withLabels = el('input', { type: 'checkbox', checked: true });
+  const withBar = el('input', { type: 'checkbox', checked: true });
+  const withLabels = el('input', { type: 'checkbox', checked: true, onchange: () => describeExport() });
   const icon = panelIcon(state.section.panel);
   const files = el('p', { class: 'small muted' });
   $('#side').append(
     el('div', { class: 'with-icon' }, icon, el('div', { style: 'flex:1;min-width:0' }, el('h1', {}, 'Section'), el('div', { style: 'margin-top:.4rem' }, select))),
     el('div', {}, el('h2', {}, 'Display'), seg, sizeControl, slider('dapi', 'DAPI brightness', 'dapi', 0, 3)),
-    el('div', {}, el('h2', {}, 'Genes shown'), picked, densityNote),
+    el('div', {}, heading, el('div', { class: 'gene-buttons' }, showAll, clear), picked, densityNote),
     el('div', {}, el('h2', {}, 'Add genes'), filter, allGenes),
     el('div', {}, el('h2', {}, 'Image for publication'),
       el('p', { class: 'small muted' }, 'Redraws the current view at high resolution, as a PNG.'),
@@ -232,7 +240,18 @@ start('viewer', async (m) => {
       el('input', { type: 'range', min: 0.2, max: 6, step: 0.1, value: s.size, 'aria-label': `Spot size of ${s.gene}`,
         oninput: (e) => { s.size = +e.target.value; value.textContent = `${s.size.toFixed(1)}×`; redraw(); }, onchange: writeUrl }), value);
   }
+  let renderQueued = false;
+  /** Many genes finish loading at once; draw the panel once per frame. */
+  function renderSoon() {
+    if (!renderQueued) { renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); }
+  }
   function render() {
+    const shown = state.slots.filter(Boolean).length, all = Object.keys(state.section.counts).length, few = shown <= FEW;
+    heading.textContent = shown ? `Genes shown (${shown})` : 'Genes shown';
+    showAll.textContent = `Show all ${all} genes`;
+    showAll.disabled = shown === all;
+    clear.disabled = !shown;
+    picked.classList.toggle('many', !few);
     select.value = state.section.id;
     icon.src = `portal/img/${state.section.panel}.png`;
     picked.replaceChildren(...state.slots.map((s, i) => s && el('li', { class: s.on ? '' : 'off' },
@@ -243,13 +262,15 @@ start('viewer', async (m) => {
       el('span', { class: 'small muted num' }, s.xy ? fmt(s.xy.length / 2) : 'loading'),
       el('button', { type: 'button', 'aria-pressed': String(s.on), 'aria-label': `Show ${s.gene}`, onclick: () => { s.on = !s.on; state.solo = null; render(); } }, s.on ? 'Hide' : 'Show'),
       el('button', { type: 'button', 'aria-label': `Remove ${s.gene}`, onclick: () => removeGene(s.gene) }, '✕'),
-      state.mode === 'points' && geneSize(s))).filter(Boolean));
+      state.mode === 'points' && !few && el('button', { type: 'button', class: 'size-button', 'aria-expanded': String(!!s.open), 'aria-label': `Change spot size of ${s.gene}`,
+        onclick: () => { s.open = !s.open; render(); } }, 'Size'),
+      state.mode === 'points' && (few || s.open) && geneSize(s))).filter(Boolean));
     if (!picked.children.length) picked.append(el('li', { class: 'muted', style: 'display:block;padding:.5rem .7rem' }, 'Add a gene from the list below.'));
     renderAll();
     seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
     sizeControl.hidden = state.mode !== 'points';
     densityNote.hidden = state.mode !== 'density';
-    densityNote.replaceChildren(...state.slots.flatMap((s, i) => (state.mode === 'density' && s?.xy ? [el('span', { class: 'scale', style: 'margin-bottom:.5rem' },
+    densityNote.replaceChildren(...state.slots.flatMap((s, i) => (state.mode === 'density' && few && s?.xy ? [el('span', { class: 'scale', style: 'margin-bottom:.5rem' },
       el('span', { class: 'gene' }, s.gene), el('span', { class: 'ramp', style: `display:block;background:${rampCss(s.colour, visible().length < 2)}` }),
       el('span', { class: 'ends num' }, el('span', {}, '0'), el('span', {}, `${gridOf(i).top.toPrecision(2)} or more per 5 × 5 µm`)))] : [])));
     stories.replaceChildren(...STORIES.filter((s) => s.panel === state.section.panel).map((s) => el('li', {}, el('button', { type: 'button',
@@ -283,12 +304,13 @@ start('viewer', async (m) => {
     if (!t) return null;
     const w = stage.clientWidth, h = stage.clientHeight, rect = { x: -t.tx / t.k, y: -t.ty / t.k, w: w / t.k, h: h / t.k };
     const wanted = exportWidth.value === 'native' ? rect.w : Math.round((+exportWidth.value / 25.4) * DPI);
-    const size = exportSize(wanted, w / h);
-    return { t, rect, ...size, ui: size.w / w };
+    const size = exportSize(wanted, w / h), ui = size.w / w;
+    const legend = withLabels.checked ? Math.round(legendHeight(visible().length, w) * ui) : 0;
+    return { t, rect, ...size, ui, legend };
   }
   function describeExport() {
     const p = exportPlan();
-    exportNote.textContent = p ? `${fmt(p.w)} × ${fmt(p.h)} pixels, ${Math.round((p.w / DPI) * 25.4)} mm wide at ${DPI} dpi` : '';
+    exportNote.textContent = p ? `${fmt(p.w)} × ${fmt(p.h + p.legend)} pixels, ${Math.round((p.w / DPI) * 25.4)} mm wide at ${DPI} dpi` : '';
   }
   async function saveImage(e) {
     const p = exportPlan(), button = e.target;
@@ -298,12 +320,12 @@ start('viewer', async (m) => {
     try {
       const shown = visible(), bar = scale(p.t.k);
       const out = await renderView({
-        source: osd.world.getItemAt(0).source, rect: p.rect, width: p.w, height: p.h, brightness: state.dapi, mode: state.mode,
+        source: osd.world.getItemAt(0).source, rect: p.rect, width: p.w, height: p.h, legend: p.legend, brightness: state.dapi, mode: state.mode,
         genes: shown.map((g) => ({ ...g, point: spotSize(p.t.k, g) * p.ui, grid: state.mode === 'density' && gridOf(g.slot)[shown.length > 1 ? 'flat' : 'tinted'] })),
         gridSize: GRID, umPerPx: m.umPerPx, ui: p.ui, bar: withBar.checked ? bar : null,
         labels: withLabels.checked ? { title: label(state.section), genes: [...shown].sort((a, b) => a.slot - b.slot) } : null,
       });
-      const a = el('a', { href: URL.createObjectURL(await pngBlob(out, DPI)), download: `${[state.section.id, ...shown.map((g) => g.gene).sort()].join('_')}_${p.w}px.png` });
+      const a = el('a', { href: URL.createObjectURL(await pngBlob(out, DPI)), download: `${[state.section.id, ...(shown.length > FEW ? [`${shown.length}-genes`] : shown.map((g) => g.gene).sort())].join('_')}_${p.w}px.png` });
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       say(null);

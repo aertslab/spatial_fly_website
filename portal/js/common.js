@@ -2,6 +2,13 @@ import { PAPER } from './paper.js';
 
 export const DATA = 'portal/data';
 export const COLOURS = ['#3d9bff', '#ff7a2e', '#00c9a0', '#ffe04a', '#e85bd0'];
+/** Default colour of the i-th gene: the five above, then hues spread as evenly as possible. */
+export function colourOf(i) {
+  if (i < COLOURS.length) return COLOURS[i];
+  const n = i - COLOURS.length, h = (n * 137.508 + 100) % 360, l = [0.62, 0.75, 0.5][n % 3], a = 0.85 * Math.min(l, 1 - l);
+  const channel = (k) => { const x = (k + h / 30) % 12; return l - a * Math.max(-1, Math.min(x - 3, 9 - x, 1)); };
+  return `#${[0, 8, 4].map((k) => Math.round(channel(k) * 255).toString(16).padStart(2, '0')).join('')}`;
+}
 export const MARKERS = { // genes painted on the section previews (see scripts/build_portal_data.py)
   head: [['para', 0], ['ninaC', 1], ['alrm', 2], ['moody, Indy', 4]],
   body: [['Act88F', 0], ['elav, Syt1', 1], ['alphaTry, betaTry', 2], ['AkhR', 3], ['TpnC41C', 4]],
