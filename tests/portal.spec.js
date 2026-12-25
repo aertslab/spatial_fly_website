@@ -191,11 +191,54 @@ const tests = {
     await page.selectOption('#side select', 'head_Slide3_C2');
     await loaded(page, 2);
     assert.equal(await page.inputValue('[aria-label="Colour of Wnt4"]'), '#ff0000');
-    // A gene of the other panel is reported, not kept.
-    await page.goto(`${base}/viewer.html?s=head_Slide3_C2&g=Act88F,pros`);
+    // A symbol that is in neither panel is reported, not kept.
+    await page.goto(`${base}/viewer.html?s=head_Slide3_C2&g=notagene,pros`);
     await loaded(page, 1);
-    assert.match(await page.textContent('#status'), /Act88F/);
+    assert.match(await page.textContent('#status'), /notagene/);
     assert.equal(await page.locator('.picked li').count(), 1);
+  },
+  async 'viewer: genes keep their colour and place between body and head'(page) {
+    const colour = (g) => page.inputValue(`[aria-label="Colour of ${g}"]`);
+    const genes = () => new URL(page.url()).searchParams.get('g');
+    await page.goto(`${base}/viewer.html?s=body_Slide3_B2&g=Act88F,Mhc,elav,repo&c=ff0000&gs=1,1,2`);
+    await loaded(page, 4);
+    await page.click('[aria-label="Show repo"]');
+    await page.selectOption('#side select', 'head_Slide3_B2-3');
+    await loaded(page, 2); // elav and repo are in both panels
+    assert.equal(genes(), 'Act88F,Mhc,elav,repo');
+    assert.deepEqual(await page.$$eval('.picked .no-spots', (e) => e.map((x) => x.textContent)), ['not measured', 'not measured']);
+    assert.deepEqual([await colour('elav'), await colour('Act88F')], ['#00c9a0', '#ff0000']);
+    assert.equal(await page.getAttribute('[aria-label="Show repo"]', 'aria-pressed'), 'false');
+    await page.reload();
+    await loaded(page, 2);
+    await page.selectOption('#side select', 'body_Slide3_B2');
+    await loaded(page, 4);
+    assert.equal(genes(), 'Act88F,Mhc,elav,repo');
+    assert.deepEqual([await colour('elav'), await colour('Act88F')], ['#00c9a0', '#ff0000']);
+    // With no gene to show, the default genes are added, never in a colour already used.
+    await page.goto(`${base}/viewer.html?s=body_Slide3_B2&g=Act88F,Mhc`);
+    await loaded(page, 2);
+    await page.selectOption('#side select', 'head_Slide3_B2-3');
+    await loaded(page, 3);
+    assert.equal(genes(), 'Act88F,Mhc,para,ninaC,alrm');
+    assert.match(await page.textContent('#status'), /para, ninaC, alrm/);
+    assert.equal(new Set(await page.$$eval('.picked input[type=color]', (cs) => cs.map((c) => c.value))).size, 5);
+  },
+  async 'viewer: smaller spots keep getting lighter in the whole-section view'(page) {
+    const ink = [];
+    for (const size of [1, 0.4, 0.2]) {
+      await page.goto(`${base}/viewer.html?s=body_Slide3_D1-1&g=Hand&size=${size}`);
+      await loaded(page, 1);
+      await page.waitForTimeout(400);
+      assert.equal(await page.inputValue('#size'), String(size));
+      ink.push(await page.evaluate(() => {
+        const c = document.querySelector('#points'), o = document.createElement('canvas');
+        o.width = c.width; o.height = c.height;
+        const ctx = o.getContext('2d'); ctx.drawImage(c, 0, 0);
+        return ctx.getImageData(0, 0, c.width, c.height).data.reduce((n, v, i) => n + (i % 4 === 3 ? v : 0), 0);
+      }));
+    }
+    assert.ok(ink[2] > 0 && ink[1] < ink[0] * 0.7 && ink[2] < ink[1] * 0.7, ink.join());
   },
   async 'gene: ey and sens carry the Slide1 warning'(page) {
     for (const g of ['ey', 'sens']) {

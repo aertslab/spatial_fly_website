@@ -7,6 +7,7 @@ precision mediump float; uniform vec3 colour; uniform float point;
 void main() {
   float r = length(gl_PointCoord - .5) * point, edge = point * .5;
   float a = point < 2.5 ? 1. : clamp(edge - r + .5, 0., 1.);
+  a *= min(point * point, 1.); // below one pixel a spot gets fainter, as it cannot get smaller
   gl_FragColor = vec4(colour * a, a);
 }`;
 

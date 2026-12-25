@@ -7,6 +7,7 @@ import { DPI, exportSize, legendHeight, pngBlob, renderView } from './export.js'
 
 const GRID = 36; // density square in pixels: the ~5 µm grid of the paper
 const FEW = 5; // up to this many genes, every gene shows its size slider and density scale
+const MIN_SIZE = 0.1; // smallest spot size on the sliders and in links
 const DEFAULTS = { mode: 'points', size: 1, dapi: 1 };
 const DEFAULT_GENES = { head: ['para', 'ninaC', 'alrm'], body: ['Act88F', 'elav', 'alphaTry'] };
 
@@ -24,7 +25,7 @@ start('viewer', async (m) => {
     section: byId[asked] ?? byId['head_Slide3_B2-3'],
     slots: [], // {gene, on, colour, size, xy, grid}; the position sets the default colour
     mode: params.get('mode') === 'density' ? 'density' : 'points',
-    size: number('size', 0.4, 4), dapi: number('dapi', 0, 3),
+    size: number('size', MIN_SIZE, 4), dapi: number('dapi', 0, 3),
     solo: null, // gene under the pointer in the list
   };
   let pendingView = params.get('v')?.split(',').map(Number);
@@ -56,7 +57,7 @@ start('viewer', async (m) => {
     return state.slots.map((s, i) => s && { ...s, slot: i })
       .filter((s) => s?.xy && (state.solo ? s.gene === state.solo : s.on)).sort((a, b) => b.xy.length - a.xy.length);
   }
-  const spotSize = (k, gene) => Math.max(1, Math.min(Math.max(5 * k, 1.3), 26) * state.size * gene.size);
+  const spotSize = (k, gene) => Math.max(0.3, Math.min(Math.max(5 * k, 1.3), 26) * state.size * gene.size);
 
   function drawDensity(ctx, t, ratio) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -118,10 +119,11 @@ start('viewer', async (m) => {
     renderSoon();
   }
   const hasSpots = (s) => s.gene in state.section.counts;
-  function addGene({ gene, colour, size = 1 }, i = state.slots.indexOf(null)) {
+  const measured = (s) => panelsOf(m, s.gene).includes(state.section.panel);
+  function addGene({ gene, colour, size = 1, on = true }, i = state.slots.indexOf(null)) {
     if (state.slots.some((s) => s?.gene === gene)) return;
     if (i < 0) i = state.slots.length;
-    const slot = { gene, on: true, colour: colour ?? colourOf(i), size };
+    const slot = { gene, on, colour: colour ?? colourOf(i), size };
     state.slots[i] = slot;
     if (hasSpots(slot)) load(slot);
   }
@@ -131,16 +133,17 @@ start('viewer', async (m) => {
     state.slots[i] = null; state.solo = null;
     say(null); render();
   }
-  /** genes: names, or {gene, colour, size}; empty entries keep a colour free. */
+  /** genes: names, or {gene, colour, size, on}; empty entries keep a colour free. */
   function setGenes(genes) {
     state.slots.forEach((s) => points.drop(s?.xy));
     state.slots = Array(genes.length).fill(null); state.solo = null;
     const missing = [];
     genes.map((g) => (typeof g === 'string' ? { gene: g } : g)).forEach((g, i) => {
       if (!g?.gene) return;
-      if (!hasSpots(g)) missing.push(g.gene);
-      // A gene without spots here stays in the list, so it returns in the next section.
-      if (panelsOf(m, g.gene).includes(state.section.panel)) addGene(g, i);
+      const known = m.genes.includes(g.gene);
+      if (!known || (measured(g) && !hasSpots(g))) missing.push(g.gene);
+      // A gene without spots here, or of the other panel, stays in the list, so it returns in the next section.
+      if (known) addGene(g, i);
     });
     say(missing.length ? `No spots in this section: ${missing.join(', ')}` : null);
     render();
@@ -206,8 +209,14 @@ start('viewer', async (m) => {
   const filter = el('input', { type: 'search', placeholder: 'Filter genes', 'aria-label': 'Filter genes', oninput: () => renderAll() });
   const stories = el('ul', { class: 'stories-list' });
   const select = el('select', { 'aria-label': 'Section', onchange: () => {
-    const next = byId[select.value], same = next.panel === state.section.panel;
-    openSection(next, same ? state.slots.map((s) => s && { gene: s.gene, colour: s.colour, size: s.size }) : DEFAULT_GENES[next.panel]);
+    const next = byId[select.value], panel = state.section.panel, listed = state.slots.filter(Boolean);
+    const untouched = listed.map((s) => s.gene).join() === DEFAULT_GENES[panel].join();
+    openSection(next, state.slots.map((s) => s && { gene: s.gene, colour: s.colour, size: s.size, on: s.on }));
+    if (next.panel === panel || !listed.length || (!untouched && listed.some(measured))) return;
+    // Nothing chosen for this panel yet: add its default genes, in colours that are still free.
+    DEFAULT_GENES[next.panel].forEach((gene) => addGene({ gene }));
+    if (!untouched) say(`None of your genes were measured in the ${next.panel}. Added ${DEFAULT_GENES[next.panel].join(', ')}.`);
+    render();
   } }, ['head', 'body'].map((p) => el('optgroup', { label: `${PANEL[p].title} sections` },
     m.sections.filter((s) => s.panel === p).map((s) => el('option', { value: s.id }, label(s))))));
   const modeButton = (mode, text) => el('button', { type: 'button', 'data-mode': mode, disabled: mode === 'points' && !points.ok,
@@ -215,7 +224,7 @@ start('viewer', async (m) => {
   const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Display' }, modeButton('points', 'Single mRNAs'), modeButton('density', 'Density'));
   const slider = (id, text, key, min, max) => el('label', { class: 'control' }, text, el('input', { id, type: 'range', min, max, step: 0.1, value: state[key],
     oninput: (e) => { state[key] = +e.target.value; applyDapi(); redraw(); }, onchange: writeUrl }));
-  const sizeControl = slider('size', 'Size of all spots', 'size', 0.4, 4);
+  const sizeControl = slider('size', 'Size of all spots', 'size', MIN_SIZE, 4);
   const densityNote = el('p', { class: 'small muted', style: 'margin-top:.75rem' });
   const exportWidth = el('select', { id: 'export-width', onchange: () => describeExport() },
     el('option', { value: 89 }, 'One column, 89 mm'), el('option', { value: 183, selected: true }, 'Two columns, 183 mm'),
@@ -241,7 +250,7 @@ start('viewer', async (m) => {
   function geneSize(s) {
     const value = el('output', { class: 'small muted num' }, `${s.size.toFixed(1)}×`);
     return el('label', { class: 'gene-size' }, el('span', { class: 'small muted' }, 'Size'),
-      el('input', { type: 'range', min: 0.2, max: 6, step: 0.1, value: s.size, 'aria-label': `Spot size of ${s.gene}`,
+      el('input', { type: 'range', min: MIN_SIZE, max: 6, step: 0.1, value: s.size, 'aria-label': `Spot size of ${s.gene}`,
         oninput: (e) => { s.size = +e.target.value; value.textContent = `${s.size.toFixed(1)}×`; redraw(); }, onchange: writeUrl }), value);
   }
   let renderQueued = false;
@@ -250,7 +259,7 @@ start('viewer', async (m) => {
     if (!renderQueued) { renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); }
   }
   function render() {
-    const listed = state.slots.filter(Boolean), shown = listed.filter(hasSpots).length, all = Object.keys(state.section.counts).length, few = listed.length <= FEW;
+    const listed = state.slots.filter(Boolean), shown = listed.filter(hasSpots).length, all = Object.keys(state.section.counts).length, few = shown <= FEW;
     heading.textContent = shown ? `Genes shown (${shown})` : 'Genes shown';
     showAll.textContent = `Show all ${all} genes`;
     showAll.disabled = shown === all;
@@ -258,17 +267,17 @@ start('viewer', async (m) => {
     picked.classList.toggle('many', !few);
     select.value = state.section.id;
     icon.src = `portal/img/${state.section.panel}.png`;
-    picked.replaceChildren(...state.slots.map((s, i) => s && el('li', { class: s.on && hasSpots(s) ? '' : 'off' },
+    picked.replaceChildren(...[...listed].sort((a, b) => measured(b) - measured(a)).map((s) => el('li', { class: s.on && hasSpots(s) ? '' : 'off' },
       el('input', { type: 'color', value: s.colour, 'aria-label': `Colour of ${s.gene}`, title: 'Change colour',
         oninput: (e) => { s.colour = e.target.value; s.grid = null; redraw(); }, onchange: () => render() }),
       el('a', { class: 'gene', href: geneUrl(s.gene), title: `Compare ${s.gene} across sections`,
         onmouseenter: () => { state.solo = s.gene; redraw(); }, onmouseleave: () => { state.solo = null; redraw(); } }, s.gene),
-      hasSpots(s) ? el('span', { class: 'small muted num' }, s.xy ? fmt(s.xy.length / 2) : 'loading') : el('span', { class: 'small muted no-spots' }, 'no spots'),
+      hasSpots(s) ? el('span', { class: 'small muted num' }, s.xy ? fmt(s.xy.length / 2) : 'loading') : el('span', { class: 'small muted no-spots' }, measured(s) ? 'no spots' : 'not measured'),
       hasSpots(s) && el('button', { type: 'button', 'aria-pressed': String(s.on), 'aria-label': `Show ${s.gene}`, onclick: () => { s.on = !s.on; state.solo = null; render(); } }, s.on ? 'Hide' : 'Show'),
       el('button', { type: 'button', 'aria-label': `Remove ${s.gene}`, onclick: () => removeGene(s.gene) }, '✕'),
       state.mode === 'points' && !few && hasSpots(s) && el('button', { type: 'button', class: 'size-button', 'aria-expanded': String(!!s.open), 'aria-label': `Change spot size of ${s.gene}`,
         onclick: () => { s.open = !s.open; render(); } }, 'Size'),
-      state.mode === 'points' && (few || s.open) && hasSpots(s) && geneSize(s))).filter(Boolean));
+      state.mode === 'points' && (few || s.open) && hasSpots(s) && geneSize(s))));
     if (!picked.children.length) picked.append(el('li', { class: 'muted', style: 'display:block;padding:.5rem .75rem' }, 'Add a gene from the list below.'));
     renderAll();
     seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
@@ -376,6 +385,6 @@ start('viewer', async (m) => {
   applyDapi();
   const colours = (params.get('c') ?? '').split(','), sizes = (params.get('gs') ?? '').split(',').map(Number);
   const fromUrl = (gene, i) => ({ gene, colour: /^[0-9a-f]{6}$/i.test(colours[i]) ? `#${colours[i].toLowerCase()}` : undefined,
-    size: sizes[i] > 0 ? Math.min(6, Math.max(0.2, sizes[i])) : 1 });
+    size: sizes[i] > 0 ? Math.min(6, Math.max(MIN_SIZE, sizes[i])) : 1 });
   openSection(state.section, params.has('g') ? params.get('g').split(',').map(fromUrl) : DEFAULT_GENES[state.section.panel], pendingView);
 });
