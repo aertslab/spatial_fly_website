@@ -52,6 +52,9 @@ export function findGenes(genes, query) {
 }
 export const panelsOf = (m, g) => ['head', 'body'].filter((p) => m.sections.some((s) => s.panel === p && g in s.counts));
 
+/** Fly Cell Atlas icon of a panel. Decorative: the panel name is always next to it. */
+export const panelIcon = (panel) => el('img', { class: 'panel-icon', src: `portal/img/${panel}.png`, alt: '', width: 100, height: 70 });
+
 let searchId = 0;
 export function geneSearch(m, big = false) {
   const id = `genes-${searchId++}`;
@@ -94,7 +97,7 @@ export function shell(m, page) {
   document.body.prepend(
     el('a', { class: 'skip', href: '#main' }, 'Skip to content'),
     el('header', { class: 'site-header' }, el('div', { class: 'bar' },
-      el('a', { class: 'brand', href: 'index.html' }, 'Spatial Fly'),
+      el('a', { class: 'brand', href: 'index.html' }, el('img', { src: 'portal/img/logo.png', alt: '', width: 40, height: 40 }), 'Spatial Fly'),
       el('nav', { 'aria-label': 'Main' }, link('index.html#sections', 'Sections', 'sections'), link('index.html#genes', 'Genes', 'gene'),
         link('downloads.html', 'Downloads', 'downloads'), link('index.html#paper', 'Paper', 'paper')),
       geneSearch(m))));
@@ -104,7 +107,7 @@ export function shell(m, page) {
     el('div', {}, el('p', {}, 'Data from ', el('a', { href: PAPER.doi }, 'Janssens et al., eLife 2025'),
       '. Please cite the paper when you use it.')),
     el('div', {}, el('h2', {}, 'Labs'), el('ul', {}, item('https://aertslab.org/', 'Aerts lab'), item('http://muscledynamics.org/', 'Schnorrer lab'))),
-    el('div', {}, el('h2', {}, 'Built with'), el('ul', {}, item('https://openseadragon.github.io/', 'OpenSeadragon'), item('https://tissuumaps.github.io/', 'TissUUmaps'))))));
+    el('div', {}, el('h2', {}, 'Built with'), el('ul', {}, item('https://openseadragon.github.io/', 'OpenSeadragon'), item('https://tissuumaps.github.io/', 'TissUUmaps'), item('https://flycellatlas.org/', 'Fly Cell Atlas icons'))))));
 }
 
 export function markerLegend(panel) {

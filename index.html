@@ -9,7 +9,7 @@
   <meta property="og:description" content="See where 100 genes are expressed in the adult fly head and 50 genes in the body, transcript by transcript. Data from Janssens et al., eLife 2025.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#07090d">
-  <link rel="icon" href="head/head_Slide1_A8-1/favicon.ico">
+  <link rel="icon" href="portal/img/logo.png">
   <link rel="stylesheet" href="portal/css/site.css">
   <script type="module" src="portal/js/home.js"></script>
 </head>
@@ -38,15 +38,13 @@
   </section>
 
   <section class="wrap block" id="sections">
-    <h2>Head sections</h2>
-    <p class="lead">13 coronal sections from 12 animals of mixed sex, at different depths along the anterior-posterior axis.</p>
+    <div class="with-icon"><img class="panel-icon" src="portal/img/head.png" alt="" width="100" height="70"><div><h2>Head sections</h2><p class="muted">13 coronal sections from 12 animals of mixed sex, at different depths along the anterior-posterior axis.</p></div></div>
     <div id="head-legend"></div><br>
     <div class="cards" id="head-sections"></div>
   </section>
 
   <section class="wrap block">
-    <h2>Body sections</h2>
-    <p class="lead">5 sagittal sections through the middle of one male.</p>
+    <div class="with-icon"><img class="panel-icon" src="portal/img/body.png" alt="" width="100" height="70"><div><h2>Body sections</h2><p class="muted">5 sagittal sections through the middle of one male.</p></div></div>
     <div id="body-legend"></div><br>
     <div class="cards wide" id="body-sections"></div>
   </section>
@@ -55,8 +53,8 @@
     <h2>All genes</h2>
     <p class="lead">Pick a gene to compare it across every section.</p>
     <div class="gene-lists">
-      <div><h3>Head panel</h3><div class="tags" id="head-genes"></div></div>
-      <div><h3>Body panel</h3><div class="tags" id="body-genes"></div></div>
+      <div><div class="with-icon"><img class="panel-icon" src="portal/img/head.png" alt="" width="100" height="70"><h3>Head panel</h3></div><div class="tags" id="head-genes"></div></div>
+      <div><div class="with-icon"><img class="panel-icon" src="portal/img/body.png" alt="" width="100" height="70"><h3>Body panel</h3></div><div class="tags" id="body-genes"></div></div>
     </div>
   </section>
 

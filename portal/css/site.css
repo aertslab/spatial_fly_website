@@ -27,7 +27,7 @@ button, input, select { font: inherit; color: inherit; }
 /* header, footer */
 .site-header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
 .site-header .bar { display: flex; align-items: center; gap: 1rem 1.5rem; min-height: 60px; padding-inline: 1.25rem; }
-.brand { font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
 .site-header nav { display: flex; gap: 1.1rem; }
 .site-header nav a { color: var(--muted); text-decoration: none; padding: .4rem 0; }
 .site-header nav a:hover, .site-header nav a[aria-current] { color: var(--text); }
@@ -47,6 +47,12 @@ button, input, select { font: inherit; color: inherit; }
 .search li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem .65rem; border-radius: 5px; cursor: pointer; }
 .search li[aria-selected=true], .search li:hover { background: #2a3341; }
 .search li.none { cursor: default; background: none; color: var(--muted); }
+
+/* Fly Cell Atlas icons: dark line art, so they sit on white */
+.panel-icon { display: block; width: 100px; height: 70px; border-radius: 8px; background: #fff; flex: none; }
+.with-icon { display: flex; align-items: center; gap: 1rem; }
+.with-icon + .legend, .with-icon + [id$=-legend] { margin-top: 1rem; }
+.side .panel-icon { width: 80px; height: 56px; }
 
 /* buttons, tags */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 40px; padding: .45rem .95rem; border: 1px solid #465163; border-radius: 8px; background: var(--raised); color: var(--text); text-decoration: none; cursor: pointer; }

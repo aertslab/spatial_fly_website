@@ -1,5 +1,5 @@
 /* global OpenSeadragon */
-import { $, COLOURS, DATA, PANEL, el, findGenes, fmt, geneUrl, label, start } from './common.js';
+import { $, COLOURS, DATA, PANEL, el, findGenes, fmt, geneUrl, label, panelIcon, start } from './common.js';
 import { STORIES, figName } from './paper.js';
 import { blur, paint, rampCss, topValue } from './density.js';
 import { PointLayer } from './points.js';
@@ -197,9 +197,10 @@ start('viewer', async (m) => {
     oninput: (e) => { state[key] = +e.target.value; applyDapi(); redraw(); }, onchange: writeUrl }));
   const sizeControl = slider('size', 'Spot size', 'size', 0.4, 4);
   const densityNote = el('p', { class: 'small muted', style: 'margin-top:.7rem' });
+  const icon = panelIcon(state.section.panel);
   const files = el('p', { class: 'small muted' });
   $('#side').append(
-    el('div', {}, el('h1', {}, 'Section'), el('div', { style: 'margin-top:.5rem' }, select)),
+    el('div', { class: 'with-icon' }, icon, el('div', { style: 'flex:1;min-width:0' }, el('h1', {}, 'Section'), el('div', { style: 'margin-top:.4rem' }, select))),
     el('div', {}, el('h2', {}, 'Genes shown'), picked),
     el('div', {}, el('h2', {}, 'Add genes'), filter, allGenes),
     el('div', {}, el('h2', {}, 'Display'), seg, sizeControl, densityNote, slider('dapi', 'DAPI', 'dapi', 0, 3)),
@@ -210,6 +211,7 @@ start('viewer', async (m) => {
 
   function render() {
     select.value = state.section.id;
+    icon.src = `portal/img/${state.section.panel}.png`;
     picked.replaceChildren(...state.slots.map((s, i) => s && el('li', { class: s.on ? '' : 'off',
       onmouseenter: () => { state.solo = s.gene; redraw(); }, onmouseleave: () => { state.solo = null; redraw(); } },
       el('i', { class: 'dot', style: `background:${COLOURS[i]}` }),

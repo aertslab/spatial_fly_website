@@ -9,7 +9,7 @@
   <meta property="og:description" content="Transcript tables and DAPI images for every section of the Spatial Fly dataset.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#07090d">
-  <link rel="icon" href="head/head_Slide1_A8-1/favicon.ico">
+  <link rel="icon" href="portal/img/logo.png">
   <link rel="stylesheet" href="portal/css/site.css">
   <script type="module" src="portal/js/downloads.js"></script>
 </head>
@@ -20,8 +20,8 @@
     <h1>Downloads</h1>
     <p class="muted" style="max-width:70ch">Each section has a table with one row per mRNA molecule and the matching DAPI image. Please cite <a href="https://doi.org/10.7554/eLife.92618">Janssens et al., eLife 2025</a>.</p>
   </div>
-  <section id="head"><h2>Head sections</h2></section>
-  <section id="body" class="block"><h2>Body sections</h2></section>
+  <section id="head"><div class="with-icon"><img class="panel-icon" src="portal/img/head.png" alt="" width="100" height="70"><h2>Head sections</h2></div></section>
+  <section id="body" class="block"><div class="with-icon"><img class="panel-icon" src="portal/img/body.png" alt="" width="100" height="70"><h2>Body sections</h2></div></section>
   <section class="block">
     <h2>File format</h2>
     <p class="lead">The CSV columns are <code>x</code>, <code>y</code>, <code>z</code> and <code>gene</code>. <code>x</code> and <code>y</code> are pixels of the DAPI image, counted from the top left. One pixel is 0.138 µm. <code>z</code> is the image plane. Two head sections (Slide1_A8-1 and Slide1_A8-2) also contain <i>ninaE</i>, which the paper excluded, and lack <i>Wnt4</i>.</p>

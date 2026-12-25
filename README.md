@@ -41,6 +41,8 @@ The pages load small files in `portal/data`, which are built from these tables a
 python3 scripts/build_portal_data.py
 ```
 
+FlyBase ids are in `scripts/flybase_ids.json`; each was checked against its FlyBase report page. The head and body icons are from the [Fly Cell Atlas](https://flycellatlas.org/).
+
 Colours, paper links and gene notes are in `portal/js/common.js` and `portal/js/paper.js`. After changing the findings, `scripts/render_stories.js` redraws their card images.
 
 ## Tests

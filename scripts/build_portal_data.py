@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Build the small static files the portal pages load, from the raw tables and DAPI tiles.
 
-Usage: python scripts/build_portal_data.py [--flybase-gtf genes.gtf]
+Usage: python scripts/build_portal_data.py
 
-Needs numpy, pandas and Pillow. Writes portal/data/. Without --flybase-gtf the
-FlyBase ids already in manifest.json are kept.
+Needs numpy, pandas and Pillow. Writes portal/data/.
 """
-import argparse
 import json
 import re
 import shutil
@@ -149,23 +147,7 @@ def build_section(args):
     return info, bins
 
 
-def flybase_ids(gtf, genes):
-    ids = {}
-    with open(gtf) as fh:
-        for line in fh:
-            m = re.search(r'gene_id "(FBgn\d+)".*?gene_name "([^"]+)"', line)
-            if m:
-                ids[m.group(2)] = m.group(1)
-    return {g: ids[g] for g in genes if g in ids}
-
-
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--flybase-gtf", help="GTF with gene_id FBgn... and gene_name")
-    args = ap.parse_args()
-
-    manifest_path = OUT / "manifest.json"
-    old_ids = json.loads(manifest_path.read_text())["flybase"] if manifest_path.exists() else {}
     for sub in ("spots", "density", "thumbs"):
         shutil.rmtree(OUT / sub, ignore_errors=True)
     (OUT / "thumbs").mkdir(parents=True)
@@ -191,9 +173,9 @@ def main():
             Image.fromarray(sheet).save(OUT / "density" / panel / f"{g}.png", optimize=True)
 
     genes = sorted({g for s in sections for g in s["counts"]}, key=str.lower)
-    ids = flybase_ids(args.flybase_gtf, genes) if args.flybase_gtf else old_ids
+    ids = json.loads((ROOT / "scripts" / "flybase_ids.json").read_text())  # checked against flybase.org
     manifest = dict(umPerPx=UM_PER_PX, densityBin=BIN, genes=genes, flybase=ids, sections=sections)
-    manifest_path.write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
+    (OUT / "manifest.json").write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
     print(f"{len(sections)} sections, {len(genes)} genes, {sum(s['total'] for s in sections):,} transcripts")
     print("no FlyBase id:", [g for g in genes if g not in ids])
 

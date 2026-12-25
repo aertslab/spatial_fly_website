@@ -1,4 +1,4 @@
-import { $, COLOURS, DATA, PANEL, el, findGenes, fmt, geneSearch, geneUrl, label, normalise, panelsOf, start, storyUrl, viewerUrl } from './common.js';
+import { $, COLOURS, DATA, PANEL, el, findGenes, fmt, geneSearch, geneUrl, label, normalise, panelIcon, panelsOf, start, storyUrl, viewerUrl } from './common.js';
 import { GENE_NOTES, PAPER, STORIES, figName, figUrl } from './paper.js';
 import { blur, paint, rampCss, topValue } from './density.js';
 
@@ -70,8 +70,8 @@ async function panelBlock(m, gene, panel) {
   });
   return el('section', { class: 'block' },
     el('div', { class: 'panel-head' },
-      el('div', {}, el('h2', {}, `${PANEL[panel].title} sections`),
-        el('p', { class: 'muted small', style: 'margin-top:.3rem' }, 'White bar: 100 µm. Lower bar: share of all transcripts in the section.')),
+      el('div', { class: 'with-icon' }, panelIcon(panel), el('div', {}, el('h2', {}, `${PANEL[panel].title} sections`),
+        el('p', { class: 'muted small', style: 'margin-top:.3rem' }, 'White bar: 100 µm. Lower bar: share of all transcripts in the section.'))),
       el('div', { class: 'scale' }, el('span', {}, 'Transcripts per 100 µm²'), el('div', { class: 'ramp', style: `background:${rampCss(COLOUR)}` }),
         el('div', { class: 'ends num' }, el('span', {}, '0'), el('span', {}, `${perArea >= 10 ? Math.round(perArea) : perArea.toPrecision(2)} or more`)))),
     el('div', { class: panel === 'body' ? 'cards wide' : 'cards' }, cards));
@@ -97,7 +97,7 @@ start('gene', async (m) => {
     el('p', { class: 'muted num' }, `${fmt(total)} transcripts in the ${panels.map((p) => PANEL[p].panel).join(' and the ')}`),
     info && el('p', { style: 'max-width:75ch' }, info.text, ' ', el('a', { href: figUrl(info.fig) }, `${figName(info.fig)}, eLife 2025`)),
     el('div', { class: 'tags' },
-      m.flybase[gene] && el('a', { class: 'button', href: `https://flybase.org/reports/${m.flybase[gene]}` }, 'FlyBase'),
+      el('a', { class: 'button', href: m.flybase[gene] ? `https://flybase.org/reports/${m.flybase[gene]}` : `https://flybase.org/search/${encodeURIComponent(gene)}` }, 'FlyBase'),
       !info && el('a', { class: 'button', href: PAPER.elife }, 'Paper'),
       stories.map((s) => el('a', { class: 'button', href: storyUrl(s) }, s.title)))));
   for (const p of panels) $('#main').append(await panelBlock(m, gene, p));
