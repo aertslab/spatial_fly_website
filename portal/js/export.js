@@ -7,8 +7,8 @@ const BLOCK = 2048; // WebGL draws the spots in blocks, because its canvas size 
 
 const COLUMN = 118, ROW = 21; // legend below the image, in CSS pixels
 const columns = (w) => Math.max(1, Math.floor((w - 24) / COLUMN));
-/** Height of the gene legend below an image `w` CSS pixels wide. Up to ten genes are named inside the image instead. */
-export const legendHeight = (n, w) => (n > 10 ? Math.ceil(n / columns(w)) * ROW + 24 : 0);
+/** Height of the gene legend below an image `w` CSS pixels wide. Up to ten genes are named inside the image instead, unless `below`. */
+export const legendHeight = (n, w, below) => (n > 10 || (below && n) ? Math.ceil(n / columns(w)) * ROW + 24 : 0);
 
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
@@ -61,54 +61,62 @@ function drawSpots(ctx, genes, rect, k, w, h) {
 }
 
 /**
- * rect: view in image pixels {x, y, w, h}; genes: [{gene, xy, colour, point, grid}], `point` in output pixels;
- * bar: {um, text} or null; labels: {title, genes} or null; ui: output pixels per CSS pixel.
+ * panes: [{source, x, y, w, h, rect, genes, bar, title}], place and size in CSS pixels; rect: view in image pixels {x, y, w, h};
+ * genes: [{gene, xy, colour, point, grid}], `point` in output pixels; bar: {um, text} or null; names: genes to name; ui: output pixels per CSS pixel.
  */
-export async function renderView({ source, rect, width, height, legend, brightness, mode, genes, gridSize, umPerPx, bar, labels, ui }) {
-  const out = canvas(width, height + legend), ctx = out.getContext('2d'), k = width / rect.w;
+export async function renderView({ panes, width, height, legend, brightness, mode, gridSize, umPerPx, names, ui }) {
+  const out = canvas(width, height + legend), ctx = out.getContext('2d');
   if (!ctx) throw new Error('This image is too large for your browser. Choose a smaller size.');
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, width, height + legend);
-  ctx.save();
-  ctx.beginPath(); ctx.rect(0, 0, width, height); ctx.clip(); // keep the legend free
-  await drawDapi(ctx, source, rect, k, brightness);
-  if (mode === 'points') drawSpots(ctx, genes, rect, k, width, height);
-  else {
+  if (panes.length > 1) { ctx.fillStyle = '#3a4454'; ctx.fillRect(0, 0, width, height); } // shows as a line between the sections
+  for (const p of panes) {
+    const x = Math.round(p.x * ui), y = Math.round(p.y * ui), w = Math.round((p.x + p.w) * ui) - x, h = Math.round((p.y + p.h) * ui) - y, k = w / p.rect.w;
     ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.imageSmoothingQuality = 'high';
-    ctx.setTransform(k * gridSize, 0, 0, k * gridSize, -rect.x * k, -rect.y * k);
-    for (const g of genes) ctx.drawImage(g.grid, 0, 0);
+    ctx.translate(x, y);
+    ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, w, h);
+    await drawDapi(ctx, p.source, p.rect, k, brightness);
+    if (mode === 'points') drawSpots(ctx, p.genes, p.rect, k, w, h);
+    else {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.imageSmoothingQuality = 'high';
+      ctx.transform(k * gridSize, 0, 0, k * gridSize, -p.rect.x * k, -p.rect.y * k);
+      for (const g of p.genes) ctx.drawImage(g.grid, 0, 0);
+      ctx.restore();
+    }
+    ctx.scale(ui, ui);
+    textStyle(ctx, ui);
+    if (p.bar) {
+      const len = ((p.bar.um / umPerPx) * k) / ui;
+      ctx.textAlign = 'center';
+      ctx.fillRect(p.w - 18 - len, p.h - 20, len, 3);
+      ctx.fillText(p.bar.text, p.w - 18 - len / 2, p.h - 28);
+    }
+    ctx.textAlign = 'left';
+    if (p.title) ctx.fillText(p.title, 16, 26);
     ctx.restore();
   }
-  ctx.restore();
   ctx.scale(ui, ui);
-  const w = width / ui, h = height / ui;
+  textStyle(ctx, ui);
+  ctx.font = 'italic 14px Arial, sans-serif';
+  const n = columns(width / ui);
+  names.forEach((g, i) => {
+    const x = legend ? (i % n) * COLUMN : 0, y = legend ? height / ui + 24 + ROW * Math.floor(i / n) : 48 + ROW * i;
+    ctx.fillStyle = g.colour;
+    ctx.beginPath(); ctx.arc(x + 21, y - 5, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(g.gene, x + 33, y);
+  });
+  return out;
+}
+function textStyle(ctx, ui) {
   ctx.shadowColor = '#000';
   ctx.shadowBlur = 4 * ui;
-  if (bar) {
-    const len = ((bar.um / umPerPx) * k) / ui;
-    ctx.fillStyle = '#fff';
-    ctx.font = '14px Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillRect(w - 18 - len, h - 20, len, 3);
-    ctx.fillText(bar.text, w - 18 - len / 2, h - 28);
-  }
-  if (labels) {
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#fff';
-    ctx.font = '14px Arial, sans-serif';
-    ctx.fillText(labels.title, 16, 26);
-    ctx.font = 'italic 14px Arial, sans-serif';
-    labels.genes.forEach((g, i) => {
-      const n = columns(w), x = legend ? (i % n) * COLUMN : 0, y = legend ? h + 24 + ROW * Math.floor(i / n) : 48 + ROW * i;
-      ctx.fillStyle = g.colour;
-      ctx.beginPath(); ctx.arc(x + 21, y - 5, 5, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.fillText(g.gene, x + 33, y);
-    });
-  }
-  return out;
+  ctx.fillStyle = '#fff';
+  ctx.font = '14px Arial, sans-serif';
 }
 
 function crc32(bytes) {
