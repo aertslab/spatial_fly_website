@@ -118,14 +118,21 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 /* section viewer */
 body.viewer-page { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .viewer { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 350px; }
-.stage { position: relative; background: #000; min-height: 0; overflow: hidden; }
-.stage #osd { width: 100%; height: 100%; }
+.stage { position: relative; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 2px; background: #3a4454; min-height: 0; overflow: hidden; }
+.stage[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stage[data-panes="3"] .pane:last-child { grid-column: 1 / -1; }
+.pane { position: relative; background: #000; min-width: 0; min-height: 0; overflow: hidden; }
+.pane .osd { width: 100%; height: 100%; filter: brightness(var(--dapi, 1)); }
+.caption { position: absolute; left: 16px; bottom: 16px; max-width: calc(100% - 180px); pointer-events: none; font-size: .88rem; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+.section-rows { display: grid; gap: .5rem; margin: .5rem 0; }
+.section-row { display: flex; gap: .5rem; }
+.section-row .button { padding: 0 .75rem; }
 .stage canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .scalebar { position: absolute; right: 16px; bottom: 16px; pointer-events: none; text-align: center; font-size: .85rem; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 .scalebar i { display: block; height: 3px; background: #fff; margin-top: 3px; }
 .zoom { position: absolute; left: 16px; top: 16px; display: grid; gap: 8px; }
 .zoom button { width: 40px; height: 40px; padding: 0; font-size: 1.2rem; }
-.stage .status { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: .25rem 1rem; font-size: .9rem; }
+.stage .status { position: absolute; z-index: 1; left: 50%; top: 16px; transform: translateX(-50%); background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: .25rem 1rem; font-size: .9rem; }
 .tip { position: absolute; pointer-events: none; background: var(--raised); border: 1px solid #465163; border-radius: 6px; padding: .25rem .5rem; font-size: .88rem; white-space: nowrap; }
 .side { border-left: 1px solid var(--line); background: var(--surface); overflow-y: auto; padding: 1rem 1rem 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
 .side h1 { font-size: 1.15rem; letter-spacing: 0; }
@@ -175,6 +182,7 @@ body.viewer-page { height: 100dvh; display: flex; flex-direction: column; overfl
   body.viewer-page { height: auto; overflow: visible; display: block; }
   .viewer { display: block; }
   .stage { height: 58dvh; }
+  .stage:not([data-panes="1"]) { height: auto; grid-template-columns: 1fr; grid-auto-rows: 45dvh; }
   .side { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
 }
 @media (max-width: 600px) {

@@ -17,6 +17,7 @@ Portal for the spatial transcriptomics data of the adult *Drosophila* head (100 
 | `index.html` | gene search, findings from the paper, all sections |
 | `gene.html?g=pros` | one gene across every section |
 | `viewer.html?s=head_Slide3_B2-3&g=Ilp2,Pdf` | one section, with single mRNAs on the DAPI image |
+| `viewer.html?s=head_Slide3_B2-3,head_Slide3_C2&g=Ilp2,Pdf` | the same genes in up to four sections side by side |
 | `downloads.html` | transcript tables and DAPI images |
 
 The original TissUUmaps viewers are in `head/*/index.html` and `body/*/index.html`.
