@@ -60,8 +60,8 @@ export class PointLayer {
     if (xy && this.buffers.has(xy)) { this.gl.deleteBuffer(this.buffers.get(xy)); this.buffers.delete(xy); }
   }
 
-  /** genes: [{xy, colour: '#rrggbb'}]; t: image -> CSS pixels; size: spot diameter in CSS pixels. */
-  draw(genes, t, size) {
+  /** genes: [{xy, colour: '#rrggbb', point: spot diameter in CSS pixels}]; t: image -> CSS pixels. */
+  draw(genes, t) {
     if (!this.ok) return;
     const gl = this.gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -70,11 +70,11 @@ export class PointLayer {
     gl.uniform2f(this.u.offset, t.tx, t.ty);
     gl.uniform2f(this.u.size, this.w, this.h);
     gl.uniform1f(this.u.k, t.k);
-    gl.uniform1f(this.u.point, size * this.ratio);
     for (const g of genes) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer(g.xy));
       gl.vertexAttribPointer(this.a, 2, gl.UNSIGNED_SHORT, false, 0, 0);
       gl.uniform3f(this.u.colour, ...[1, 3, 5].map((i) => parseInt(g.colour.slice(i, i + 2), 16) / 255));
+      gl.uniform1f(this.u.point, g.point * this.ratio);
       gl.drawArrays(gl.POINTS, 0, g.xy.length / 2);
     }
   }

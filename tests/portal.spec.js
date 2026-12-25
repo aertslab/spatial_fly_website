@@ -83,19 +83,82 @@ const tests = {
     await page.selectOption('#side select', 'body_Slide3_D1-2');
     await page.click('[aria-label="Remove Mhc"]');
     await loaded(page, 3);
-    assert.equal(await page.textContent('.picked li:first-child .num'), section('body_Slide3_D1-2').counts.Act88F.toLocaleString('en-US'));
+    assert.equal(await page.textContent('.picked li:first-child > .num'), section('body_Slide3_D1-2').counts.Act88F.toLocaleString('en-US'));
     for (const g of ['repo', 'esg', 'Hml']) { await page.fill('#side input[type=search]', g); await page.click('.all-genes button'); }
     assert.match(await page.textContent('#status'), /Up to 5 genes/);
     await loaded(page, 5);
     await page.click('[aria-label="Show sls"]');
     assert.equal(await page.getAttribute('[aria-label="Show sls"]', 'aria-pressed'), 'false');
   },
-  async 'viewer: PNG export'(page) {
-    await page.goto(`${base}/viewer.html?s=head_Slide3_D2-2&g=pros,scro`);
+  async 'viewer: colour and size per gene are drawn, shared by link and kept across sections'(page) {
+    await page.goto(`${base}/viewer.html?s=body_Slide3_D1-1&g=Act88F,Hand`);
     await loaded(page, 2);
-    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-png')]);
-    assert.equal(d.suggestedFilename(), 'head_Slide3_D2-2_pros-scro.png');
-    assert.ok(fs.statSync(await d.path()).size > 50000);
+    await page.locator('[aria-label="Colour of Hand"]').fill('#ff0000');
+    await page.locator('[aria-label="Spot size of Hand"]').fill('4');
+    await page.locator('[aria-label="Spot size of Act88F"]').fill('0.5');
+    await page.waitForFunction(() => location.search.includes('gs=0.5,4') && location.search.includes('c=,ff0000'));
+    await page.reload();
+    await loaded(page, 2);
+    assert.equal(await page.inputValue('[aria-label="Colour of Hand"]'), '#ff0000');
+    assert.equal(await page.inputValue('[aria-label="Spot size of Hand"]'), '4');
+    await page.selectOption('#side select', 'body_Slide3_B2');
+    await loaded(page, 2);
+    assert.equal(await page.inputValue('[aria-label="Spot size of Hand"]'), '4');
+  },
+  async 'viewer: a gene twice the size covers twice the width'(page) {
+    const s = section('body_Slide3_D1-1'), b = fs.readFileSync(path.join(root, `portal/data/spots/${s.id}/Hand.bin`));
+    const widths = [];
+    for (const size of [2, 4]) {
+      await page.goto(`${base}/viewer.html?s=${s.id}&g=Hand&gs=${size}&v=${b.readUInt16LE(0)},${b.readUInt16LE(2)},300`);
+      await loaded(page, 1);
+      await page.waitForTimeout(400);
+      widths.push(await page.evaluate(() => {
+        const c = document.querySelector('#points'), o = document.createElement('canvas');
+        o.width = c.width; o.height = c.height;
+        const ctx = o.getContext('2d'); ctx.drawImage(c, 0, 0);
+        const row = ctx.getImageData(0, c.height / 2, c.width, 1).data;
+        let l = c.width / 2, r = l;
+        while (row[l * 4 + 3]) l--;
+        while (row[r * 4 + 3]) r++;
+        return r - l;
+      }));
+    }
+    assert.ok(Math.abs(widths[1] / widths[0] - 2) < 0.15, widths.join());
+  },
+  async 'viewer: the high-resolution image has the promised size, 600 dpi, and looks like the screen'(page) {
+    for (const mode of ['points', 'density']) {
+      await page.goto(`${base}/viewer.html?s=head_Slide3_D2-2&g=pros,scro&c=,ffff00&gs=1,2&dapi=1.6&mode=${mode}`);
+      await loaded(page, 2);
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(600);
+      const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-png')]);
+      assert.equal(d.suggestedFilename(), 'head_Slide3_D2-2_pros_scro_4323px.png');
+      const png = fs.readFileSync(await d.path());
+      assert.equal(png.readUInt32BE(16), 4323);
+      assert.equal(png.toString('latin1', 37, 41), 'pHYs');
+      assert.equal(png.readUInt32BE(41), 23622);
+      // Compare with what is on screen, both reduced to a coarse grid.
+      const difference = await page.evaluate(async (data) => {
+        const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
+        const stage = document.querySelector('#stage'), w = stage.clientWidth, h = stage.clientHeight;
+        const coarse = (paint) => {
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d'); paint(ctx);
+          const px = ctx.getImageData(0, 0, w, h).data, sums = new Float64Array(40 * 30 * 3);
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let j = 0; j < 3; j++) sums[(((y * 30 / h) | 0) * 40 + ((x * 40 / w) | 0)) * 3 + j] += px[(y * w + x) * 4 + j];
+          return sums.map((v) => v / ((w * h) / 1200));
+        };
+        const density = location.search.includes('density');
+        const a = coarse((ctx) => ctx.drawImage(img, 0, 0, w, h));
+        const b = coarse((ctx) => {
+          ctx.filter = 'brightness(1.6)'; ctx.drawImage(document.querySelector('#osd canvas'), 0, 0, w, h); ctx.filter = 'none';
+          ctx.globalCompositeOperation = density ? 'screen' : 'source-over';
+          ctx.drawImage(document.querySelector(density ? '#density' : '#points'), 0, 0, w, h);
+        });
+        return a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
+      }, png.toString('base64'));
+      assert.ok(difference < 3, `${mode}: mean difference ${difference}`);
+    }
   },
   async 'viewer: missing genes and unknown sections are explained'(page) {
     await page.goto(`${base}/viewer.html?s=head_Slide1_A8-1&g=Wnt4,pros`);
@@ -122,7 +185,7 @@ function checkLocal(urls) {
   }
 }
 const loaded = (page, n) => page.waitForFunction((k) => {
-  const c = [...document.querySelectorAll('.picked li .num')];
+  const c = [...document.querySelectorAll('.picked li > .num')];
   return c.length === k && c.every((e) => e.textContent !== 'loading');
 }, n);
 

@@ -129,8 +129,13 @@ body.viewer-page { height: 100dvh; display: flex; flex-direction: column; overfl
 .side select, .side input[type=search] { width: 100%; background: var(--bg); border: 1px solid #465163; border-radius: 8px; padding: .45rem .7rem; }
 .picked { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
 .picked li { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: .5rem; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: .15rem .2rem .15rem .7rem; }
-.picked li.off .gene, .picked li.off .dot { opacity: .4; }
-.picked .dot { margin: 0; width: .8rem; height: .8rem; }
+.picked li.off .gene, .picked li.off input { opacity: .4; }
+.picked input[type=color] { width: 24px; height: 24px; padding: 0; border: 2px solid var(--muted); border-radius: 50%; background: none; cursor: pointer; overflow: hidden; }
+.picked input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.picked input[type=color]::-webkit-color-swatch { border: 0; }
+.picked input[type=color]::-moz-color-swatch { border: 0; }
+.gene-size { grid-column: 1 / -1; display: grid; grid-template-columns: 24px 1fr 2.6rem; align-items: center; gap: .6rem; padding: 0 .4rem .35rem 0; }
+.gene-size input { width: 100%; accent-color: var(--accent); }
 .picked button { background: none; border: 0; border-radius: 6px; min-width: 34px; height: 34px; cursor: pointer; color: var(--muted); font-size: .85rem; }
 .picked button:hover { background: #2a3341; color: var(--text); }
 .all-genes { list-style: none; margin: .5rem 0 0; padding: 0; max-height: 290px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
@@ -140,9 +145,12 @@ body.viewer-page { height: 100dvh; display: flex; flex-direction: column; overfl
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid #465163; border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; background: none; padding: .45rem; cursor: pointer; color: var(--muted); }
 .seg button[aria-pressed=true] { background: #2a3341; color: var(--text); }
-.control { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: .7rem; margin-top: .7rem; font-size: .92rem; }
+.control { display: grid; grid-template-columns: 7.7rem 1fr; align-items: center; gap: .7rem; margin-top: .7rem; font-size: .92rem; }
 .control input { width: 100%; accent-color: var(--accent); }
-.side .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.check { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; font-size: .92rem; }
+.check input { width: 17px; height: 17px; accent-color: var(--accent); }
+#save-png { width: 100%; margin-top: .9rem; }
+#export-note { margin-top: .4rem; }
 .stories-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .1rem; }
 .stories-list button { width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: .4rem .5rem; margin-inline: -.5rem; cursor: pointer; }
 .stories-list button:hover { background: var(--raised); }
